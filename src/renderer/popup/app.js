@@ -50,21 +50,6 @@ document.getElementById('detail-header').addEventListener('click', function() {
 function renderPopup(data) {
   const ast = data.ast;
 
-  // Breadcrumb
-  document.getElementById('breadcrumb').textContent = ast ? ast.breadcrumb : (data.filePath || '');
-
-  // Tree view
-  if (ast && ast.tree && ast.tree.length > 0) {
-    document.getElementById('tree-view').innerHTML = renderTree(ast.tree);
-  } else {
-    document.getElementById('tree-view').innerHTML = `
-      <div class="tree-node">
-        <span class="tree-node-dot"></span>
-        <span class="tree-node-title">解析中...</span>
-        <div class="tree-node-desc">${(data.filePath || 'unknown').split(/[\\/\\\\]/).pop()}</div>
-      </div>`;
-  }
-
   // API list
   if (ast && ast.apis && ast.apis.length > 0) {
     document.getElementById('api-list').innerHTML = ast.apis.map(api => `
@@ -84,33 +69,6 @@ function renderPopup(data) {
   // Detail skeleton (Phase 4: AI)
   document.getElementById('detail-skeleton').style.display = '';
   document.getElementById('detail-table').style.display = 'none';
-}
-
-function renderTree(tree) {
-  return tree.map((node, i) => {
-    const isLast = i === tree.length - 1;
-    const cls = [
-      'tree-node',
-      node.selected ? 'selected' : '',
-      node.indent > 0 ? `tree-node-indent-${Math.floor(node.indent / 16)}` : ''
-    ].filter(Boolean).join(' ');
-
-    const dotSize = node.selected ? 'tree-node-dot selected-dot' : 'tree-node-dot';
-    const lineHtml = isLast ? '' : '<div class="tree-node-line"></div>';
-
-    let html = `<div class="${cls}">`;
-    html += `<span class="${dotSize}"></span>`;
-    html += `<span class="tree-node-title">${escapeHtml(node.name)}</span>`;
-    if (node.desc) {
-      html += `<div class="tree-node-desc">${escapeHtml(node.desc)}</div>`;
-    }
-    if (node.meta) {
-      html += `<div class="tree-node-meta">${escapeHtml(node.meta)}</div>`;
-    }
-    html += lineHtml;
-    html += `</div>`;
-    return html;
-  }).join('');
 }
 
 function escapeHtml(str) {
