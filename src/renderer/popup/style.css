@@ -1,0 +1,216 @@
+/* Popup Window — ReadCode */
+
+body {
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.popup-container {
+  padding: 20px;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* --- Header --- */
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.popup-code-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text);
+  background: var(--color-page-bg);
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: text;
+}
+.popup-code-text.expanded {
+  white-space: pre-wrap;
+  max-height: none;
+}
+
+.popup-fav-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--color-text-weak);
+  padding: 4px;
+  line-height: 1;
+  transition: color 150ms, transform 200ms;
+  flex-shrink: 0;
+}
+.popup-fav-btn:hover { color: var(--color-accent); }
+.popup-fav-btn.faved { color: var(--color-accent); }
+.popup-fav-btn.bounce { animation: fav-bounce 200ms ease-out; }
+
+@keyframes fav-bounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* --- Blocks --- */
+.popup-block {
+  margin-bottom: 20px;
+}
+.popup-block h2 {
+  margin-bottom: 6px;
+}
+
+.popup-body {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* --- Breadcrumb --- */
+.breadcrumb {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+/* --- Tree View --- */
+.tree-view {
+  font-size: 13px;
+}
+.tree-node {
+  position: relative;
+  padding: 3px 0 3px 0;
+}
+.tree-node-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-tree-dot);
+  margin-right: 6px;
+}
+.tree-node.selected .tree-node-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+}
+.tree-node-title {
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text);
+}
+.tree-node-desc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-left: 12px;
+}
+.tree-node-line {
+  position: absolute;
+  left: 3px;
+  top: 12px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--color-tree-line);
+}
+.tree-node.selected .tree-node-line {
+  background: var(--color-accent);
+}
+.tree-node-indent-1 { margin-left: 16px; }
+.tree-node-indent-2 { margin-left: 32px; }
+.tree-node-indent-3 { margin-left: 48px; }
+
+.tree-node.selected {
+  background: var(--color-selected-bg);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+.tree-node.selected .tree-node-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-weak);
+}
+
+/* --- API List --- */
+.api-list {
+  list-style: none;
+}
+.api-list li {
+  padding: 2px 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.api-list li .api-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-accent);
+}
+.api-more {
+  font-size: 12px;
+  color: var(--color-text-weak);
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+/* --- Collapsible --- */
+.collapsible .collapsible-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 250ms ease;
+}
+.collapsible:not(.collapsed) .collapsible-body {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.collapsible-header {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.collapse-arrow {
+  font-size: 10px;
+  color: var(--color-text-weak);
+  transition: transform 250ms ease;
+}
+.collapsible:not(.collapsed) .collapse-arrow {
+  transform: rotate(180deg);
+}
+
+/* --- Dual Table (line-by-line) --- */
+.dual-table {
+  width: 100%;
+  border-spacing: 0;
+}
+.dual-row {
+  border-bottom: 1px solid var(--color-border);
+}
+.dual-row:last-child {
+  border-bottom: none;
+}
+.dual-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text);
+  padding: 4px 8px;
+  width: 40%;
+  vertical-align: top;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.dual-explain {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  padding: 4px 8px;
+  width: 60%;
+  vertical-align: top;
+}

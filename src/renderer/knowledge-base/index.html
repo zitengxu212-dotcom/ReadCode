@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadCode</title>
+  <link rel="stylesheet" href="../shared/swiss.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-icon active" data-panel="favorites" title="收藏">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 1.5l2.47 5.01 5.53.8-4 3.9.94 5.49L10 13.8l-4.94 2.6.94-5.49-4-3.9 5.53-.8L10 1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="sidebar-icon" data-panel="history" title="最近查看">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sidebar-icon" data-panel="stats" title="学习统计">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="12" width="3" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="8.5" y="7" width="3" height="11" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="15" y="3" width="3" height="15" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-icon" data-panel="settings" title="设置">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2.5 2.5M14 14l2.5 2.5M3.5 16.5l2.5-2.5M14 6l2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </nav>
+
+    <!-- Right Content -->
+    <main class="content" id="content">
+      <!-- Favorites Panel -->
+      <section id="panel-favorites" class="panel active">
+        <!-- Hot Commands -->
+        <div class="section" id="hot-commands">
+          <h2>🔥 高频命令</h2>
+          <div id="hot-list" class="bar-list"></div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Search -->
+        <div class="section">
+          <input type="text" class="search-box" id="search-box" placeholder="搜索收藏...">
+        </div>
+
+        <!-- Favorites List -->
+        <div class="section" id="favorites-section">
+          <h2>⭐ 我的收藏 <span id="fav-count" class="count-badge">0</span></h2>
+          <div id="favorites-list"></div>
+          <div class="empty-state" id="fav-empty">暂无收藏<br><span style="font-size:11px">在 VSCode 中选中代码，按 Ctrl+R 查看解释并收藏</span></div>
+        </div>
+      </section>
+
+      <!-- History Panel -->
+      <section id="panel-history" class="panel">
+        <h2>📜 最近查看</h2>
+        <div id="history-list"></div>
+        <div class="empty-state" id="history-empty">暂无浏览记录</div>
+      </section>
+
+      <!-- Stats Panel -->
+      <section id="panel-stats" class="panel">
+        <h2>📊 学习统计</h2>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-today">0</div>
+            <div class="stat-label">今日查看</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label">累计收藏</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-top">—</div>
+            <div class="stat-label">最常查询</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Panel -->
+      <section id="panel-settings" class="panel">
+        <h2>⚙ 设置</h2>
+        <p class="placeholder-text">功能开发中...</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

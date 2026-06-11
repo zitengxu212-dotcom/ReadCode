@@ -1,0 +1,182 @@
+/* Swiss Design Base — ReadCode
+ * "Remove Until It Breaks" */
+
+/* --- Reset --- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* --- Design Tokens --- */
+:root {
+  --color-bg:          #FFFFFF;
+  --color-page-bg:     #F5F5F5;
+  --color-text:        #1A1A1A;
+  --color-text-muted:  #6B6B6B;
+  --color-text-weak:   #9B9B9B;
+  --color-accent:      #2563EB;
+  --color-accent-green:#16A34A;
+  --color-border:      rgba(0,0,0,0.06);
+  --color-skeleton:    #E5E5E5;
+  --color-skeleton-shine: #D4D4D4;
+  --color-bar-track:   #F0F0F0;
+  --color-sidebar:     #F8F8F8;
+  --color-tree-line:   #E0E0E0;
+  --color-tree-dot:    #C0C0C0;
+  --color-selected-bg: rgba(37,99,235,0.04);
+
+  --font-sans: 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  --radius-card: 16px;
+  --radius-sm:   8px;
+  --radius-xs:   3px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.08);
+
+  --space-unit: 4px;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-page-bg);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Typography --- */
+h1 { font-size: 16px; font-weight: 600; color: var(--color-text); }
+h2 { font-size: 13px; font-weight: 600; color: var(--color-text); }
+
+/* --- Skeleton Pulse --- */
+@keyframes skeleton-pulse {
+  0%, 100% { background: var(--color-skeleton); }
+  50% { background: var(--color-skeleton-shine); }
+}
+
+.skeleton {
+  height: 13px;
+  width: 70%;
+  border-radius: var(--radius-xs);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* --- Card --- */
+.card {
+  background: var(--color-bg);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+}
+
+/* --- Bar Chart --- */
+.bar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.bar-rank {
+  font-size: 11px;
+  color: var(--color-text-weak);
+  width: 16px;
+}
+.bar-label {
+  font-size: 13px;
+  color: var(--color-text);
+  width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--color-bar-track);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-xs);
+  transition: width 400ms ease-out;
+}
+.bar-count {
+  font-size: 11px;
+  color: var(--color-text-weak);
+  width: 32px;
+  text-align: right;
+}
+
+/* --- Sidebar --- */
+.sidebar {
+  width: 48px;
+  background: var(--color-sidebar);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.sidebar-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 150ms ease;
+  position: relative;
+}
+.sidebar-icon:hover { opacity: 0.8; }
+.sidebar-icon.active { opacity: 1; }
+.sidebar-icon.active::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  background: var(--color-accent);
+  border-radius: 0 2px 2px 0;
+}
+
+/* --- Search --- */
+.search-box {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+  outline: none;
+  transition: border-color 150ms ease;
+}
+.search-box:focus {
+  border-color: var(--color-accent);
+}
+.search-box::placeholder {
+  color: var(--color-text-weak);
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-bar-track); border-radius: 2px; }
+
+/* --- Empty State --- */
+.empty-state {
+  text-align: center;
+  color: var(--color-text-weak);
+  padding: 32px 0;
+  font-size: 13px;
+}

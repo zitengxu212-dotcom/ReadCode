@@ -1,0 +1,8 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('readcode', {
+  getPort: () => ipcRenderer.invoke('get-port'),
+  onExplain: (callback) => {
+    ipcRenderer.on('explain-code', (event, data) => callback(data));
+  }
+});

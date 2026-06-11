@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadCode · Explanation</title>
+  <link rel="stylesheet" href="../shared/swiss.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="popup-container" id="popup">
+    <!-- Selected Code + Favorite -->
+    <div class="popup-header">
+      <div class="popup-code-text" id="code-text" title="点击展开完整代码">loading...</div>
+      <button class="popup-fav-btn" id="fav-btn" title="收藏">☆</button>
+    </div>
+
+    <!-- One-line Summary (AI) -->
+    <div class="popup-block" id="block-summary">
+      <h2>📍 这一行做了什么</h2>
+      <div class="skeleton" id="summary-skeleton"></div>
+      <p class="popup-body" id="summary-text" style="display:none"></p>
+    </div>
+
+    <!-- Parent Structure (Local AST) -->
+    <div class="popup-block" id="block-parent">
+      <h2>📦 你在这里</h2>
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="tree-view" id="tree-view"></div>
+    </div>
+
+    <!-- Functions/APIs Used (Local AST) -->
+    <div class="popup-block" id="block-apis">
+      <h2>🧩 使用的函数/API</h2>
+      <ul class="api-list" id="api-list"></ul>
+      <div class="api-more" id="api-more" style="display:none">··· 还有 <span id="api-more-count"></span> 个</div>
+    </div>
+
+    <!-- Line-by-line Detail (AI, Collapsible) -->
+    <div class="popup-block collapsible collapsed" id="block-detail">
+      <h2 class="collapsible-header" id="detail-header">
+        📖 逐行详解
+        <span class="collapse-arrow">▼</span>
+      </h2>
+      <div class="collapsible-body" id="detail-body">
+        <div class="skeleton" id="detail-skeleton"></div>
+        <div class="dual-table" id="detail-table" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
