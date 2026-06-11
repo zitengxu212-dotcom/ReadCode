@@ -26,10 +26,12 @@ function getLangWasmPath(lang) {
     'python': 'tree-sitter-python.wasm',
     'html': 'tree-sitter-html.wasm',
     'css': 'tree-sitter-css.wasm',
-    'json': 'tree-sitter-json.wasm',
+    'json': path.join(WASM_DIR, 'tree-sitter-json', 'tree-sitter-json.wasm'),
     'typescriptreact': 'tree-sitter-tsx.wasm'
   };
   const file = map[lang] || map[map[lang]] || `tree-sitter-${lang}.wasm`;
+  // If already an absolute path (e.g. dedicated npm package), return directly
+  if (path.isAbsolute(file)) return file;
   return path.join(WASM_DIR, 'tree-sitter-wasms', 'out', file);
 }
 

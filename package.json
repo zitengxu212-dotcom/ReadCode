@@ -36,6 +36,7 @@
     "electron-builder": "^25.0.0"
   },
   "dependencies": {
+    "tree-sitter-json": "^0.24.8",
     "tree-sitter-wasms": "^0.1.13",
     "web-tree-sitter": "^0.26.9"
   }
