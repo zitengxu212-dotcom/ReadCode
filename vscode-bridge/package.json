@@ -1,0 +1,40 @@
+{
+  "name": "readcode-bridge",
+  "displayName": "ReadCode Bridge",
+  "description": "Bridge extension for ReadCode — send selected code to ReadCode for explanation",
+  "version": "0.1.0",
+  "publisher": "readcode",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "readcode.explain",
+        "title": "ReadCode: Explain Selected Code"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "readcode.explain",
+        "key": "F6",
+        "when": "editorTextFocus && editorHasSelection"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@vscode/vsce": "^3.9.2"
+  }
+}
