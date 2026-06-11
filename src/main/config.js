@@ -39,6 +39,7 @@ function load() {
   // Check environment variables
   const envApiKey = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY || '';
   const envBaseUrl = process.env.OPENAI_BASE_URL || '';
+  const envModel = process.env.OPENAI_MODEL || '';
 
   let fileConfig = {};
   try {
@@ -55,6 +56,7 @@ function load() {
   // Env vars take highest priority
   if (envApiKey) merged.apiKey = envApiKey;
   if (envBaseUrl) merged.baseUrl = envBaseUrl;
+  if (envModel) merged.model = envModel;
 
   return merged;
 }
