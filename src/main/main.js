@@ -5,6 +5,8 @@ const { startServer, stopServer } = require('../server/server');
 
 let knowledgeWindow = null;
 let popupWindow = null;
+let lastPopupX = null;
+let lastPopupY = null;
 
 const HTTP_PORT = 9527;
 
@@ -65,37 +67,44 @@ function createPopupWindow(x, y, codeData) {
       popupWindow.close();
     }
   });
+
+  // Save position when dragged
+  popupWindow.on('moved', () => {
+    if (popupWindow && !popupWindow.isDestroyed()) {
+      const [px, py] = popupWindow.getPosition();
+      lastPopupX = px;
+      lastPopupY = py;
+    }
+  });
 }
 
 // Handle explain requests from HTTP server
 function handleExplainRequest(codeData) {
-  const { screenX, screenY, screenWidth, screenHeight } = codeData;
-  const popupWidth = 380;
-  const popupHeight = 480;
-  const gap = 12;
-
-  // Smart float: right → bottom → left → top
-  let x = screenX + screenWidth + gap;
-  let y = screenY;
-
   const { screen } = require('electron');
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: displayW, height: displayH } = primaryDisplay.workAreaSize;
 
-  if (x + popupWidth > displayW) {
-    x = screenX;
-    y = screenY + screenHeight + gap;
-  }
-  if (y + popupHeight > displayH) {
-    x = screenX - popupWidth - gap;
-    y = screenY;
-  }
-  if (x < 0) {
-    x = screenX;
-    y = screenY - popupHeight - gap;
+  const popupWidth = 380;
+  const popupHeight = 480;
+  const gap = 12;
+
+  // Use last saved position, or default to right side (won't block code centered in VSCode)
+  let x, y;
+  if (lastPopupX !== null) {
+    x = lastPopupX;
+    y = lastPopupY;
+  } else {
+    x = displayW - popupWidth - 32;
+    y = Math.floor(displayH / 2 - popupHeight / 2);
   }
 
-  createPopupWindow(x, y, codeData);
+  // Clamp to screen
+  if (x + popupWidth > displayW) x = displayW - popupWidth - gap;
+  if (y + popupHeight > displayH) y = displayH - popupHeight - gap;
+  if (x < 0) x = gap;
+  if (y < 0) y = gap;
+
+  createPopupWindow(Math.floor(x), Math.floor(y), codeData);
 }
 
 // App lifecycle

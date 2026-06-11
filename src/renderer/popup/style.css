@@ -18,6 +18,12 @@ body {
   align-items: flex-start;
   gap: 8px;
   margin-bottom: 16px;
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+.popup-header:active {
+  cursor: grabbing;
+}
 }
 
 .popup-code-text {
@@ -33,6 +39,7 @@ body {
   white-space: nowrap;
   cursor: pointer;
   user-select: text;
+  -webkit-app-region: no-drag;
 }
 .popup-code-text.expanded {
   white-space: pre-wrap;
@@ -49,6 +56,7 @@ body {
   line-height: 1;
   transition: color 150ms, transform 200ms;
   flex-shrink: 0;
+  -webkit-app-region: no-drag;
 }
 .popup-fav-btn:hover { color: var(--color-accent); }
 .popup-fav-btn.faved { color: var(--color-accent); }
@@ -64,6 +72,7 @@ body {
   line-height: 1;
   flex-shrink: 0;
   transition: color 150ms ease;
+  -webkit-app-region: no-drag;
 }
 .popup-close-btn:hover { color: var(--color-text); }
 
