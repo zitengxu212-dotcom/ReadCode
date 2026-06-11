@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = require('electron');
+const electron = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = electron;
 const path = require('path');
 const { startServer, stopServer } = require('../server/server');
 
@@ -16,7 +17,7 @@ function createKnowledgeWindow() {
     minHeight: 360,
     title: 'ReadCode',
     backgroundColor: '#F5F5F5',
-    frame: true,
+    autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -126,11 +127,11 @@ function handleExplainRequest(codeData) {
   createPopupWindow(x, y, codeData);
 }
 
-// IPC handlers
-ipcMain.handle('get-port', () => HTTP_PORT);
-
 // App lifecycle
-app.on('ready', () => {
+app.whenReady().then(() => {
+  // IPC handlers
+  ipcMain.handle('get-port', () => HTTP_PORT);
+
   createTray();
   createKnowledgeWindow();
   startServer(HTTP_PORT, handleExplainRequest);
