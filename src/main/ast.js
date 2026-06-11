@@ -1,0 +1,238 @@
+const path = require('path');
+const fs = require('fs');
+const Parser = require('web-tree-sitter');
+
+let parser = null;
+const languageMap = {};
+
+// Resolve WASM paths
+const WASM_DIR = path.join(__dirname, '../../node_modules');
+
+function getCoreWasmPath() {
+  return path.join(WASM_DIR, 'web-tree-sitter', 'web-tree-sitter.wasm');
+}
+
+function getLangWasmPath(lang) {
+  const map = {
+    'javascript': 'tree-sitter-javascript.wasm',
+    'typescript': 'tree-sitter-typescript.wasm',
+    'tsx': 'tree-sitter-tsx.wasm',
+    'python': 'tree-sitter-python.wasm',
+    'typescriptreact': 'tree-sitter-tsx.wasm'
+  };
+  const file = map[lang] || map[map[lang]] || `tree-sitter-${lang}.wasm`;
+  return path.join(WASM_DIR, 'tree-sitter-wasms', 'out', file);
+}
+
+/**
+ * Initialize the parser and preload common languages.
+ */
+async function initParser() {
+  if (parser) return parser;
+
+  await Parser.init({
+    locateFile: () => getCoreWasmPath()
+  });
+
+  parser = new Parser();
+
+  // Preload JS/TS/Python
+  const langs = ['javascript', 'typescript', 'python'];
+  for (const lang of langs) {
+    try {
+      const Lang = await Parser.Language.load(getLangWasmPath(lang));
+      languageMap[lang] = Lang;
+      console.log(`[AST] Loaded: ${lang}`);
+    } catch (e) {
+      console.log(`[AST] Failed to load ${lang}:`, e.message);
+    }
+  }
+
+  return parser;
+}
+
+/**
+ * Map VSCode language ID to tree-sitter language name.
+ */
+function normalizeLanguage(vscodeLangId) {
+  const map = {
+    'javascript': 'javascript',
+    'javascriptreact': 'javascript',
+    'typescript': 'typescript',
+    'typescriptreact': 'typescript',
+    'python': 'python'
+  };
+  return map[vscodeLangId] || vscodeLangId;
+}
+
+/**
+ * Parse code and find the selected node's parent chain + extracted APIs.
+ *
+ * @param {string} filePath  - full path to the source file
+ * @param {string} language  - VSCode language ID
+ * @param {number} lineStart - 1-based start line of selection
+ * @param {number} colStart  - 0-based start column of selection
+ * @returns {{ breadcrumb: string, tree: Array, apis: Array }}
+ */
+async function analyzeSelection(filePath, language, lineStart, colStart) {
+  await initParser();
+
+  const lang = normalizeLanguage(language);
+  const Lang = languageMap[lang];
+  if (!Lang) {
+    return {
+      breadcrumb: filePath,
+      tree: [{ title: '不支持的语言', desc: `暂不支持 ${language}`, indent: 0, selected: true }],
+      apis: []
+    };
+  }
+
+  // Read and parse
+  const source = fs.readFileSync(filePath, 'utf-8');
+  parser.setLanguage(Lang);
+  const tree = parser.parse(source);
+
+  // Find the smallest node at the cursor
+  const cursorRow = lineStart - 1; // tree-sitter uses 0-based rows
+  const cursorCol = colStart;
+  let node = tree.rootNode.descendantForPosition({ row: cursorRow, column: cursorCol });
+
+  // Build parent chain: walk up to find function/class/module
+  const chain = [];
+  let current = node;
+  while (current) {
+    const type = current.type;
+    if (isStructureNode(type)) {
+      chain.unshift({
+        type: type,
+        name: extractName(current, source),
+        desc: nodeTypeLabel(type),
+        startRow: current.startPosition.row + 1,
+        indent: 0 // will be set after
+      });
+    }
+    current = current.parent;
+  }
+
+  // Set indent levels
+  chain.forEach((item, i) => {
+    item.indent = i * 16;
+    item.selected = false;
+  });
+
+  // Mark the actual selected node (add as leaf if not a structure node)
+  if (!isStructureNode(node.type)) {
+    chain.push({
+      type: 'selection',
+      name: node.text.slice(0, 60).split('\n')[0],
+      desc: source.slice(node.startIndex, node.endIndex).split('\n')[0].slice(0, 80),
+      indent: chain.length * 16,
+      selected: true,
+      meta: `${path.basename(filePath)} · Line ${lineStart}`
+    });
+  }
+
+  if (chain.length > 0) {
+    chain[chain.length - 1].selected = true;
+  }
+
+  // Build breadcrumb
+  const breadcrumb = chain
+    .filter(c => c.type !== 'selection')
+    .map(c => c.name)
+    .join(' ▸ ');
+
+  // Extract APIs: collect function calls within the selection node
+  const apis = extractAPIs(node, source);
+
+  return {
+    breadcrumb: breadcrumb || path.basename(filePath),
+    tree: chain,
+    apis: apis.slice(0, 5) // max 5 per spec
+  };
+}
+
+/**
+ * Node types that represent structural boundaries.
+ */
+function isStructureNode(type) {
+  const structural = [
+    'function_declaration',
+    'method_definition',
+    'class_declaration',
+    'class_definition',
+    'arrow_function',
+    'function_expression',
+    'program',
+    'module'
+  ];
+  return structural.includes(type);
+}
+
+/**
+ * Extract a human-readable name from a structure node.
+ */
+function extractName(node, source) {
+  // Try to find the name child
+  const nameNode = node.childForFieldName?.('name');
+  if (nameNode) return nameNode.text;
+
+  // Fallback: first line of the node text
+  const text = node.text.split('\n')[0].trim();
+  return text.slice(0, 40) || node.type;
+}
+
+/**
+ * Human-readable label for node types.
+ */
+function nodeTypeLabel(type) {
+  const labels = {
+    'program': '文件',
+    'module': '模块',
+    'class_declaration': '类',
+    'class_definition': '类',
+    'function_declaration': '函数',
+    'method_definition': '方法',
+    'arrow_function': '箭头函数',
+    'function_expression': '函数表达式'
+  };
+  return labels[type] || type;
+}
+
+/**
+ * Extract function/method calls within a node.
+ */
+function extractAPIs(node, source) {
+  const calls = [];
+  const seen = new Set();
+
+  function walk(n) {
+    if (n.type === 'call_expression') {
+      const funcNode = n.childForFieldName?.('function');
+      if (funcNode) {
+        const name = funcNode.text;
+        if (!seen.has(name)) {
+          seen.add(name);
+          // Try to get a one-line description from the node context
+          const args = n.childForFieldName?.('arguments');
+          const argCount = args ? args.children.filter(c => c.type !== '(' && c.type !== ')' && c.type !== ',').length : 0;
+          calls.push({
+            name: name,
+            desc: `${argCount} 个参数`
+          });
+        }
+      }
+    }
+    if (n.children) {
+      for (const child of n.children) {
+        walk(child);
+      }
+    }
+  }
+
+  walk(node);
+
+  return calls.slice(0, 5);
+}
+
+module.exports = { initParser, analyzeSelection };

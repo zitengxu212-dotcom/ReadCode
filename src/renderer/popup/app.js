@@ -48,32 +48,75 @@ document.getElementById('detail-header').addEventListener('click', function() {
 
 // --- Render ---
 function renderPopup(data) {
-  // Parent structure (placeholder — will be filled by AST in Phase 3)
-  document.getElementById('breadcrumb').textContent = data.filePath || '';
-  document.getElementById('tree-view').innerHTML = renderTreePlaceholder(data);
+  const ast = data.ast;
 
-  // APIs (placeholder)
-  document.getElementById('api-list').innerHTML = `
-    <li><span class="api-name">Loading...</span> — 解析中</li>
-  `;
+  // Breadcrumb
+  document.getElementById('breadcrumb').textContent = ast ? ast.breadcrumb : (data.filePath || '');
 
-  // Summary skeleton → will be replaced when AI responds
-  // (Phase 4 will populate this via IPC or direct HTTP)
+  // Tree view
+  if (ast && ast.tree && ast.tree.length > 0) {
+    document.getElementById('tree-view').innerHTML = renderTree(ast.tree);
+  } else {
+    document.getElementById('tree-view').innerHTML = `
+      <div class="tree-node">
+        <span class="tree-node-dot"></span>
+        <span class="tree-node-title">解析中...</span>
+        <div class="tree-node-desc">${(data.filePath || 'unknown').split(/[\\/\\\\]/).pop()}</div>
+      </div>`;
+  }
 
-  // Detail skeleton
+  // API list
+  if (ast && ast.apis && ast.apis.length > 0) {
+    document.getElementById('api-list').innerHTML = ast.apis.map(api => `
+      <li><span class="api-name">${escapeHtml(api.name)}</span> — ${escapeHtml(api.desc)}</li>
+    `).join('');
+    document.getElementById('api-more').style.display = 'none';
+  } else {
+    document.getElementById('api-list').innerHTML = `
+      <li style="color:var(--color-text-weak)">未检测到函数调用</li>`;
+    document.getElementById('api-more').style.display = 'none';
+  }
+
+  // Summary skeleton (Phase 4: AI)
+  document.getElementById('summary-skeleton').style.display = '';
+  document.getElementById('summary-text').style.display = 'none';
+
+  // Detail skeleton (Phase 4: AI)
   document.getElementById('detail-skeleton').style.display = '';
   document.getElementById('detail-table').style.display = 'none';
 }
 
-function renderTreePlaceholder(data) {
-  const file = data.filePath || 'unknown';
-  return `
-    <div class="tree-node">
-      <span class="tree-node-dot"></span>
-      <span class="tree-node-title">Loading AST...</span>
-      <div class="tree-node-desc">文件: ${file.split('/').pop() || file.split('\\\\').pop()}</div>
-    </div>
-  `;
+function renderTree(tree) {
+  return tree.map((node, i) => {
+    const isLast = i === tree.length - 1;
+    const cls = [
+      'tree-node',
+      node.selected ? 'selected' : '',
+      node.indent > 0 ? `tree-node-indent-${Math.floor(node.indent / 16)}` : ''
+    ].filter(Boolean).join(' ');
+
+    const dotSize = node.selected ? 'tree-node-dot selected-dot' : 'tree-node-dot';
+    const lineHtml = isLast ? '' : '<div class="tree-node-line"></div>';
+
+    let html = `<div class="${cls}">`;
+    html += `<span class="${dotSize}"></span>`;
+    html += `<span class="tree-node-title">${escapeHtml(node.name)}</span>`;
+    if (node.desc) {
+      html += `<div class="tree-node-desc">${escapeHtml(node.desc)}</div>`;
+    }
+    if (node.meta) {
+      html += `<div class="tree-node-meta">${escapeHtml(node.meta)}</div>`;
+    }
+    html += lineHtml;
+    html += `</div>`;
+    return html;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 function extractTitle(data) {

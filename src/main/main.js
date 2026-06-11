@@ -2,6 +2,7 @@ const electron = require('electron');
 const { app, BrowserWindow, ipcMain } = electron;
 const path = require('path');
 const { startServer, stopServer } = require('../server/server');
+const { analyzeSelection } = require('./ast');
 
 let knowledgeWindow = null;
 let popupWindow = null;
@@ -79,7 +80,7 @@ function createPopupWindow(x, y, codeData) {
 }
 
 // Handle explain requests from HTTP server
-function handleExplainRequest(codeData) {
+async function handleExplainRequest(codeData) {
   const { screen } = require('electron');
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: displayW, height: displayH } = primaryDisplay.workAreaSize;
@@ -88,7 +89,7 @@ function handleExplainRequest(codeData) {
   const popupHeight = 480;
   const gap = 12;
 
-  // Use last saved position, or default to right side (won't block code centered in VSCode)
+  // Use last saved position, or default to right side
   let x, y;
   if (lastPopupX !== null) {
     x = lastPopupX;
@@ -103,6 +104,24 @@ function handleExplainRequest(codeData) {
   if (y + popupHeight > displayH) y = displayH - popupHeight - gap;
   if (x < 0) x = gap;
   if (y < 0) y = gap;
+
+  // Run AST analysis
+  try {
+    const astData = await analyzeSelection(
+      codeData.filePath,
+      codeData.language || 'javascript',
+      codeData.lineStart || 1,
+      codeData.columnStart || 0
+    );
+    codeData.ast = astData;
+  } catch (err) {
+    console.log('[AST] Analysis error:', err.message);
+    codeData.ast = {
+      breadcrumb: codeData.filePath || '',
+      tree: [{ title: '解析失败', desc: err.message, indent: 0, selected: true }],
+      apis: []
+    };
+  }
 
   createPopupWindow(Math.floor(x), Math.floor(y), codeData);
 }

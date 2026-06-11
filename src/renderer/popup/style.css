@@ -103,8 +103,10 @@ body {
   border-radius: 50%;
   background: var(--color-tree-dot);
   margin-right: 6px;
+  flex-shrink: 0;
 }
-.tree-node.selected .tree-node-dot {
+.tree-node.selected .tree-node-dot,
+.tree-node-dot.selected-dot {
   width: 8px;
   height: 8px;
   background: var(--color-accent);
