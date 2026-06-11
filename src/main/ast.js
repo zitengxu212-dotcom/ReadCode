@@ -26,6 +26,7 @@ function getLangWasmPath(lang) {
     'python': 'tree-sitter-python.wasm',
     'html': 'tree-sitter-html.wasm',
     'css': 'tree-sitter-css.wasm',
+    'json': 'tree-sitter-json.wasm',
     'typescriptreact': 'tree-sitter-tsx.wasm'
   };
   const file = map[lang] || map[map[lang]] || `tree-sitter-${lang}.wasm`;
@@ -50,7 +51,7 @@ async function initParser() {
 
   // Preload JS/TS/Python/HTML/CSS
   const L = getLanguage();
-  const langs = ['javascript', 'typescript', 'python', 'html', 'css'];
+  const langs = ['javascript', 'typescript', 'python', 'html', 'css', 'json'];
   for (const lang of langs) {
     try {
       const Lang = await L.load(getLangWasmPath(lang));
@@ -75,7 +76,8 @@ function normalizeLanguage(vscodeLangId) {
     'typescriptreact': 'typescript',
     'python': 'python',
     'html': 'html',
-    'css': 'css'
+    'css': 'css',
+    'json': 'json'
   };
   return map[vscodeLangId] || vscodeLangId;
 }
