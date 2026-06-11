@@ -1,6 +1,12 @@
 const path = require('path');
 const fs = require('fs');
-const Parser = require('web-tree-sitter');
+const wts = require('web-tree-sitter');
+// Handle ESM/CJS interop difference between Node 24 (system) and Electron Node 20
+const getParser = () => wts.Parser || (wts.default && wts.default.Parser);
+const getLanguage = () => {
+  const p = getParser();
+  return (p && p.Language) || (wts.Language) || (wts.default && wts.default.Language);
+};
 
 let parser = null;
 const languageMap = {};
@@ -32,17 +38,22 @@ function getLangWasmPath(lang) {
 async function initParser() {
   if (parser) return parser;
 
-  await Parser.init({
+  const P = getParser();
+  console.log('[AST] Parser resolved:', typeof P);
+  if (!P) throw new Error('web-tree-sitter Parser not available');
+
+  await P.init({
     locateFile: () => getCoreWasmPath()
   });
 
-  parser = new Parser();
+  parser = new P();
 
-  // Preload JS/TS/Python/HTML
+  // Preload JS/TS/Python/HTML/CSS
+  const L = getLanguage();
   const langs = ['javascript', 'typescript', 'python', 'html', 'css'];
   for (const lang of langs) {
     try {
-      const Lang = await Parser.Language.load(getLangWasmPath(lang));
+      const Lang = await L.load(getLangWasmPath(lang));
       languageMap[lang] = Lang;
       console.log(`[AST] Loaded: ${lang}`);
     } catch (e) {
