@@ -3,6 +3,11 @@
 let codeData = null;
 let isFaved = false;
 
+// --- Close button ---
+document.getElementById('close-btn').addEventListener('click', () => {
+  window.close();
+});
+
 // --- Receive explain data from main process ---
 if (window.readcode) {
   window.readcode.onExplain((data) => {

@@ -54,6 +54,19 @@ body {
 .popup-fav-btn.faved { color: var(--color-accent); }
 .popup-fav-btn.bounce { animation: fav-bounce 200ms ease-out; }
 
+.popup-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text-weak);
+  padding: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color 150ms ease;
+}
+.popup-close-btn:hover { color: var(--color-text); }
+
 @keyframes fav-bounce {
   0% { transform: scale(1); }
   50% { transform: scale(1.2); }
