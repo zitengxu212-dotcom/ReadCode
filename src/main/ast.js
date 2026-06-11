@@ -77,9 +77,16 @@ function normalizeLanguage(vscodeLangId) {
     'python': 'python',
     'html': 'html',
     'css': 'css',
-    'json': 'json'
+    'json': 'json',
+    'jsonc': 'json',
+    'jsonl': 'json'
   };
-  return map[vscodeLangId] || vscodeLangId;
+  // Fallback: if language ID contains substring match
+  if (map[vscodeLangId]) return map[vscodeLangId];
+  for (const [key, val] of Object.entries(map)) {
+    if (vscodeLangId.includes(key) || key.includes(vscodeLangId)) return val;
+  }
+  return vscodeLangId;
 }
 
 /**
