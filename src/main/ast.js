@@ -183,6 +183,7 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
  */
 function isStructureNode(type) {
   const structural = [
+    // Programming languages
     'function_declaration',
     'method_definition',
     'class_declaration',
@@ -190,7 +191,18 @@ function isStructureNode(type) {
     'arrow_function',
     'function_expression',
     'program',
-    'module'
+    'module',
+    // JSON
+    'document',
+    'object',
+    'pair',
+    'array',
+    // HTML/CSS
+    'stylesheet',
+    'rule_set',
+    'element',
+    'start_tag',
+    'end_tag'
   ];
   return structural.includes(type);
 }
@@ -213,6 +225,7 @@ function extractName(node, source) {
  */
 function nodeTypeLabel(type) {
   const labels = {
+    // Programming
     'program': '文件',
     'module': '模块',
     'class_declaration': '类',
@@ -220,7 +233,18 @@ function nodeTypeLabel(type) {
     'function_declaration': '函数',
     'method_definition': '方法',
     'arrow_function': '箭头函数',
-    'function_expression': '函数表达式'
+    'function_expression': '函数表达式',
+    // JSON
+    'document': '文档',
+    'object': '对象',
+    'pair': '键值对',
+    'array': '数组',
+    // HTML/CSS
+    'stylesheet': '样式表',
+    'rule_set': 'CSS 规则',
+    'element': '元素',
+    'start_tag': '标签',
+    'end_tag': '标签'
   };
   return labels[type] || type;
 }
