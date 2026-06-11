@@ -1,43 +1,43 @@
 {
-  "name": "readcode",
-  "version": "0.1.0",
-  "description": "AI-powered code reading tool for VibeCoding beginners",
-  "main": "src/main/main.js",
-  "author": "ReadCode",
-  "license": "MIT",
-  "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "build": "electron-builder",
-    "pack": "electron-builder --dir"
-  },
-  "build": {
-    "appId": "com.readcode.app",
-    "productName": "ReadCode",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "installerIcon": "assets/icon.ico"
-    }
-  },
-  "devDependencies": {
-    "electron": "^33.4.11",
-    "electron-builder": "^25.0.0"
-  },
-  "dependencies": {
-    "tree-sitter-json": "^0.24.8",
-    "tree-sitter-wasms": "^0.1.13",
-    "web-tree-sitter": "^0.26.9"
-  }
+    "name":  "readcode",
+    "version":  "0.1.0",
+    "description":  "AI-powered code reading tool for VibeCoding beginners",
+    "main":  "src/main/main.js",
+    "author":  "ReadCode",
+    "license":  "MIT",
+    "scripts":  {
+                    "start":  "powershell -Command \"& '.\\node_modules\\electron\\dist\\electron.exe' .\"",
+                    "dev":  "powershell -Command \"& '.\\node_modules\\electron\\dist\\electron.exe' . --dev\"",
+                    "build":  "electron-builder",
+                    "pack":  "electron-builder --dir"
+                },
+    "build":  {
+                  "appId":  "com.readcode.app",
+                  "productName":  "ReadCode",
+                  "directories":  {
+                                      "output":  "dist"
+                                  },
+                  "files":  [
+                                "src/**/*",
+                                "package.json"
+                            ],
+                  "win":  {
+                              "target":  "nsis",
+                              "icon":  "assets/icon.ico"
+                          },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "allowToChangeInstallationDirectory":  true,
+                               "installerIcon":  "assets/icon.ico"
+                           }
+              },
+    "devDependencies":  {
+                            "electron":  "^33.4.11",
+                            "electron-builder":  "^25.0.0"
+                        },
+    "dependencies":  {
+                         "tree-sitter-json":  "^0.24.8",
+                         "tree-sitter-wasms":  "^0.1.13",
+                         "web-tree-sitter":  "^0.26.9"
+                     }
 }

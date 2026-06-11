@@ -14,6 +14,20 @@ if (window.readcode) {
     codeData = data;
     renderPopup(data);
   });
+
+  // Receive async AI result
+  window.readcode.onAIResult((result) => {
+    document.getElementById('ai-status').style.display = 'none';
+    if (result && result.error) {
+      renderAIError(result.error);
+    } else if (result && result.disabled) {
+      renderAIDisabled();
+    } else if (result) {
+      renderAIResult(result);
+    } else {
+      renderAIDisabled();
+    }
+  });
 }
 
 // --- Favorite button ---
@@ -46,14 +60,15 @@ document.getElementById('detail-header').addEventListener('click', function() {
   document.getElementById('block-detail').classList.toggle('collapsed');
 });
 
-// --- Render ---
+// ── Render: Initial AST Data ──────────────────────────────────────
+
 function renderPopup(data) {
   const ast = data.ast;
 
   // Breadcrumb
   document.getElementById('breadcrumb').textContent = ast ? ast.breadcrumb : (data.filePath || '');
 
-  // Tree view
+  // Tree view — store original tree for AI update later
   if (ast && ast.tree && ast.tree.length > 0) {
     document.getElementById('tree-view').innerHTML = renderTree(ast.tree);
   } else {
@@ -77,14 +92,86 @@ function renderPopup(data) {
     document.getElementById('api-more').style.display = 'none';
   }
 
-  // Summary skeleton (Phase 4: AI)
+  // Show AI loading state
+  document.getElementById('ai-status').style.display = 'flex';
   document.getElementById('summary-skeleton').style.display = '';
   document.getElementById('summary-text').style.display = 'none';
-
-  // Detail skeleton (Phase 4: AI)
   document.getElementById('detail-skeleton').style.display = '';
   document.getElementById('detail-table').style.display = 'none';
+
+  // Expand detail block by default (will be populated by AI)
+  document.getElementById('block-detail').classList.add('collapsed');
 }
+
+// ── Render: AI Result ─────────────────────────────────────────────
+
+function renderAIResult(result) {
+  // Summary
+  if (result.summary) {
+    document.getElementById('summary-skeleton').style.display = 'none';
+    const summaryEl = document.getElementById('summary-text');
+    summaryEl.textContent = result.summary;
+    summaryEl.style.display = '';
+  } else {
+    document.getElementById('summary-skeleton').style.display = 'none';
+    document.getElementById('summary-text').style.display = 'none';
+  }
+
+  // Parent explanations — update tree nodes
+  if (result.parentExplains && result.parentExplains.length > 0 && codeData && codeData.ast && codeData.ast.tree) {
+    const tree = codeData.ast.tree;
+    const parentNodes = tree.filter(n => n.type !== 'selection');
+    result.parentExplains.forEach((explain, i) => {
+      if (i < parentNodes.length) {
+        parentNodes[i].aiExplain = explain;
+      }
+    });
+    document.getElementById('tree-view').innerHTML = renderTree(tree);
+  }
+
+  // Line-by-line detail
+  if (result.lineDetail) {
+    document.getElementById('detail-skeleton').style.display = 'none';
+    const detailEl = document.getElementById('detail-table');
+    detailEl.innerHTML = renderLineDetail(result.lineDetail);
+    detailEl.style.display = '';
+    // Auto expand
+    document.getElementById('block-detail').classList.remove('collapsed');
+  } else {
+    document.getElementById('detail-skeleton').style.display = 'none';
+  }
+}
+
+// ── Error / Disabled States ────────────────────────────────────────
+
+function renderAIError(errorMsg) {
+  document.getElementById('summary-skeleton').style.display = 'none';
+  const summaryEl = document.getElementById('summary-text');
+  summaryEl.textContent = '⚠️ ' + errorMsg;
+  summaryEl.style.display = '';
+  summaryEl.style.color = 'var(--color-text-weak)';
+
+  document.getElementById('detail-skeleton').style.display = 'none';
+  document.getElementById('detail-table').innerHTML =
+    '<p style="color:var(--color-text-weak);font-size:12px">AI 解释暂时不可用，请检查 API Key 配置或网络连接</p>';
+  document.getElementById('detail-table').style.display = '';
+  document.getElementById('block-detail').classList.remove('collapsed');
+}
+
+function renderAIDisabled() {
+  document.getElementById('summary-skeleton').style.display = 'none';
+  const summaryEl = document.getElementById('summary-text');
+  summaryEl.textContent = '💡 配置 AI 后端即可获得代码解释';
+  summaryEl.style.display = '';
+  summaryEl.style.color = 'var(--color-text-weak)';
+
+  document.getElementById('detail-skeleton').style.display = 'none';
+  document.getElementById('detail-table').innerHTML =
+    '<p style="color:var(--color-text-weak);font-size:12px">在知识库窗口设置中配置 OpenAI / Claude / Ollama API Key，即可开启 AI 解释功能</p>';
+  document.getElementById('detail-table').style.display = '';
+}
+
+// ── Tree Renderer ──────────────────────────────────────────────────
 
 function renderTree(tree) {
   return tree.map((node, i) => {
@@ -92,7 +179,8 @@ function renderTree(tree) {
     const cls = [
       'tree-node',
       node.selected ? 'selected' : '',
-      node.indent > 0 ? `tree-node-indent-${Math.floor(node.indent / 16)}` : ''
+      node.indent > 0 ? `tree-node-indent-${Math.floor(node.indent / 16)}` : '',
+      node.aiExplain ? 'has-ai-explain' : ''
     ].filter(Boolean).join(' ');
 
     const dotSize = node.selected ? 'tree-node-dot selected-dot' : 'tree-node-dot';
@@ -101,17 +189,52 @@ function renderTree(tree) {
     let html = `<div class="${cls}">`;
     html += `<span class="${dotSize}"></span>`;
     html += `<span class="tree-node-title">${escapeHtml(node.name)}</span>`;
+
+    // AST type label (e.g., "函数", "类")
     if (node.desc) {
       html += `<div class="tree-node-desc">${escapeHtml(node.desc)}</div>`;
     }
+
+    // AI通俗解释 — this is the new part
+    if (node.aiExplain) {
+      html += `<div class="tree-node-explain">💬 ${escapeHtml(node.aiExplain)}</div>`;
+    }
+
+    // File meta (for selection leaf)
     if (node.meta) {
       html += `<div class="tree-node-meta">${escapeHtml(node.meta)}</div>`;
     }
+
     html += lineHtml;
     html += `</div>`;
     return html;
   }).join('');
 }
+
+// ── Line Detail Renderer ──────────────────────────────────────────
+
+function renderLineDetail(markdown) {
+  // Simple markdown → HTML conversion
+  let html = escapeHtml(markdown);
+
+  // Bold: **text** → <strong>text</strong>
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  // Inline code: `code` → <code>code</code>
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // Newlines → <br> or <p>
+  html = html
+    .split(/\n\n+/)
+    .map(para => para.trim())
+    .filter(Boolean)
+    .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+    .join('');
+
+  return `<div class="detail-content">${html}</div>`;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────
 
 function escapeHtml(str) {
   const div = document.createElement('div');

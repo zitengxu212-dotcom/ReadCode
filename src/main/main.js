@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain } = electron;
 const path = require('path');
 const { startServer, stopServer } = require('../server/server');
 const { analyzeSelection } = require('./ast');
+const { explainCode } = require('./ai');
 
 let knowledgeWindow = null;
 let popupWindow = null;
@@ -124,6 +125,18 @@ async function handleExplainRequest(codeData) {
   }
 
   createPopupWindow(Math.floor(x), Math.floor(y), codeData);
+
+  // Kick off AI explanation in background (async, non-blocking)
+  explainCode(codeData).then(aiResult => {
+    if (popupWindow && !popupWindow.isDestroyed()) {
+      popupWindow.webContents.send('ai-result', aiResult || { disabled: true });
+    }
+  }).catch(err => {
+    console.log('[AI] Explanation error:', err.message);
+    if (popupWindow && !popupWindow.isDestroyed()) {
+      popupWindow.webContents.send('ai-result', { error: err.message });
+    }
+  });
 }
 
 // App lifecycle

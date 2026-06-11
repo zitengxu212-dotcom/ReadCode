@@ -4,5 +4,8 @@ contextBridge.exposeInMainWorld('readcode', {
   getPort: () => ipcRenderer.invoke('get-port'),
   onExplain: (callback) => {
     ipcRenderer.on('explain-code', (event, data) => callback(data));
+  },
+  onAIResult: (callback) => {
+    ipcRenderer.on('ai-result', (event, data) => callback(data));
   }
 });
