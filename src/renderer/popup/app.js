@@ -16,17 +16,6 @@ if (window.readcode) {
   });
 }
 
-// --- Code text toggle ---
-document.getElementById('code-text').addEventListener('click', function() {
-  this.classList.toggle('expanded');
-  if (this.classList.contains('expanded') && codeData) {
-    this.textContent = codeData.code || codeData.selectedText || '';
-  } else if (codeData) {
-    const code = codeData.code || codeData.selectedText || '';
-    this.textContent = code.length > 80 ? code.slice(0, 80) + '...' : code;
-  }
-});
-
 // --- Favorite button ---
 document.getElementById('fav-btn').addEventListener('click', function() {
   isFaved = !isFaved;
@@ -59,11 +48,6 @@ document.getElementById('detail-header').addEventListener('click', function() {
 
 // --- Render ---
 function renderPopup(data) {
-  // Code text
-  const code = data.code || data.selectedText || '';
-  const codeEl = document.getElementById('code-text');
-  codeEl.textContent = code.length > 80 ? code.slice(0, 80) + '...' : code;
-
   // Parent structure (placeholder — will be filled by AST in Phase 3)
   document.getElementById('breadcrumb').textContent = data.filePath || '';
   document.getElementById('tree-view').innerHTML = renderTreePlaceholder(data);
