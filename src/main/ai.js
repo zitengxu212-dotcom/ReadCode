@@ -64,6 +64,7 @@ async function chatOpenAI(messages, cfg) {
   const model = cfg.model || cfg.models.openai;
 
   console.log(`[AI] OpenAI request → ${baseUrl} model=${model}`);
+  console.log(`[AI] System prompt: ${(messages[0]?.content || '').slice(0, 120)}...`);
 
   const response = await fetchWithTimeout(`${baseUrl}/chat/completions`, {
     method: 'POST',
@@ -88,7 +89,10 @@ async function chatOpenAI(messages, cfg) {
     throw new Error('Unexpected API response format');
   }
 
-  return data.choices[0].message.content;
+  const content = data.choices[0].message.content;
+  console.log(`[AI] Raw response (${content.length} chars):`);
+  console.log(content.slice(0, 500));
+  return content;
 }
 
 /**
