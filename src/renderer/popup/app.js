@@ -226,7 +226,7 @@ function toggleWordCommand(btn) {
     btn.classList.add('saved');
     btn.querySelector('i').setAttribute('data-lucide', 'check');
     btn.title = '已加入命令库';
-    addCommand(wordName, hint);
+    addWordToCommands(wordName, hint);
   }
 
   lucide.createIcons({
@@ -234,40 +234,23 @@ function toggleWordCommand(btn) {
   });
 }
 
-function addCommand(name, hint) {
-  try {
-    const data = JSON.parse(localStorage.getItem('readcode-state') || '{}');
-    if (!data.commands) data.commands = [];
-    // Avoid dupes
-    if (data.commands.some(c => c.word === name)) return;
-    const lang = codeData ? getLangFromPath(codeData.filePath || '', codeData.language) : 'js';
-    data.commands.push({
-      id: generateUUID(),
-      word: name,
-      language: lang,
-      hint: hint || '',
-      importance: 'helper',
-      definition: '',
-      analogy: '',
-      scenario: '',
-      template: '',
-      example: '',
-      exampleSrc: '',
-      related: [],
-      addedAt: new Date().toISOString(),
-      sourceFile: codeData ? codeData.filePath || '' : ''
-    });
-    localStorage.setItem('readcode-state', JSON.stringify(data));
-  } catch (e) { /* ignore */ }
-}
-
-function removeCommand(name) {
-  try {
-    const data = JSON.parse(localStorage.getItem('readcode-state') || '{}');
-    if (!data.commands) return;
-    data.commands = data.commands.filter(c => c.word !== name);
-    localStorage.setItem('readcode-state', JSON.stringify(data));
-  } catch (e) { /* ignore */ }
+function addWordToCommands(name, hint) {
+  const lang = codeData ? getLangFromPath(codeData.filePath || '', codeData.language) : 'js';
+  addCommand({
+    word: name,
+    language: lang,
+    hint: hint || '',
+    importance: 'helper',
+    definition: '',
+    analogy: '',
+    scenario: '',
+    template: '',
+    example: '',
+    exampleSrc: '',
+    related: [],
+    addedAt: new Date().toISOString(),
+    sourceFile: codeData ? codeData.filePath || '' : ''
+  });
 }
 
 // ── Layer 5: Parent Structure ──────────────────────────────────────
@@ -331,18 +314,13 @@ function renderLineDetail(md) {
 function saveCurrentFavorite() {
   if (!codeData) return;
   try {
-    const data = JSON.parse(localStorage.getItem('readcode-state') || '{}');
-    if (!data.favorites) data.favorites = [];
-    if (!data.history) data.history = [];
-    if (!data.stats) data.stats = { today: 0, total: 0, wordFrequency: {}, languageDistribution: {}, dailyHistory: {} };
-
     const lang = getLangFromPath(codeData.filePath || '', codeData.language);
     const code = codeData.selectedText || codeData.code || '';
     const summary = document.getElementById('summary-text').textContent || '';
     const detailEl = document.getElementById('detail-body');
     const detail = detailEl.style.display !== 'none' ? detailEl.innerText : '';
 
-    // Extract words with hints from DOM
+    // Extract words from DOM
     const words = [];
     document.querySelectorAll('.word-card').forEach(card => {
       const name = card.querySelector('.word-name');
@@ -369,8 +347,7 @@ function saveCurrentFavorite() {
       });
     }
 
-    const fav = {
-      id: generateUUID(),
+    addFavorite({
       code: code,
       language: lang,
       title: extractTitle(codeData),
@@ -381,17 +358,9 @@ function saveCurrentFavorite() {
       file: codeData.filePath || '',
       time: new Date().toLocaleString('zh-CN'),
       addedAt: new Date().toISOString()
-    };
+    });
 
-    // Avoid dupes by code hash
-    const codeHash = code.slice(0, 80);
-    if (!data.favorites.some(f => f.code && f.code.slice(0, 80) === codeHash)) {
-      data.favorites.unshift(fav);
-    }
-
-    // Add to history
-    data.history.unshift({
-      id: generateUUID(),
+    addHistory({
       code: code,
       language: lang,
       title: extractTitle(codeData),
@@ -404,25 +373,7 @@ function saveCurrentFavorite() {
       viewedAt: new Date().toISOString()
     });
 
-    // Update stats
-    data.stats.today = (data.stats.today || 0) + 1;
-    data.stats.total = data.favorites.length;
-    // Update word frequency
-    words.forEach(w => {
-      data.stats.wordFrequency = data.stats.wordFrequency || {};
-      data.stats.wordFrequency[w.name] = (data.stats.wordFrequency[w.name] || 0) + 1;
-    });
-    // Update language distribution
-    data.stats.languageDistribution = data.stats.languageDistribution || {};
-    data.stats.languageDistribution[lang] = (data.stats.languageDistribution[lang] || 0) + 1;
-
-    // Update daily history
-    const today = new Date().toISOString().slice(0, 10);
-    data.stats.dailyHistory = data.stats.dailyHistory || {};
-    data.stats.dailyHistory[today] = (data.stats.dailyHistory[today] || 0) + 1;
-
-    data.version = 2;
-    localStorage.setItem('readcode-state', JSON.stringify(data));
+    recordView(lang, words);
   } catch (e) {
     console.log('[Popup] Save error:', e);
   }
