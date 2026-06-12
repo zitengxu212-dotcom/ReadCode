@@ -193,6 +193,10 @@ function quickScanWordNames(code, language) {
       const tag = t.replace(/[<\/]/g, '');
       if (stdTags.includes(tag)) add('<' + tag + '>');
     });
+    const stdAttrs = ['class','id','type','src','href','alt','title','name','value','placeholder','disabled','checked','required','readonly','style'];
+    stdAttrs.forEach(attr => {
+      if (line.match(new RegExp('\\b' + attr + '\\s*='))) add(attr);
+    });
   } else if (language && (language.toLowerCase().includes('css'))) {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
   } else {
