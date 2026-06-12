@@ -188,16 +188,10 @@ function quickScanWordNames(code, language) {
       if (!/^(def|class|if|for|while|with|return)$/.test(n.replace('()',''))) add(n);
     });
   } else if (language && (language.toLowerCase().includes('html'))) {
-    (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>'));
-    // class values
-    (line.match(/class\s*=\s*"([^"]+)"/g) || []).forEach(m => {
-      const v = m.match(/"([^"]+)"/)[1];
-      v.split(' ').forEach(c => { if (c) add('.' + c); });
-    });
-    // id values
-    (line.match(/id\s*=\s*"([^"]+)"/g) || []).forEach(m => {
-      const v = m.match(/"([^"]+)"/)[1];
-      if (v) add('#' + v);
+    const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
+    (line.match(/<\/?(\w+)/g) || []).forEach(t => {
+      const tag = t.replace(/[<\/]/g, '');
+      if (stdTags.includes(tag)) add('<' + tag + '>');
     });
   } else if (language && (language.toLowerCase().includes('css'))) {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));

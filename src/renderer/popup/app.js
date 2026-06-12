@@ -332,17 +332,11 @@ function quickScanWords(code, lang) {
       if (!/^(def|class|if|for|while|with|return)$/.test(name.replace('()',''))) add(name, 'core');
     });
   } else if (lang === 'html') {
-    // Tag names
-    (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>', 'core'));
-    // class values
-    (line.match(/class\s*=\s*"([^"]+)"/g) || []).forEach(m => {
-      const v = m.match(/"([^"]+)"/)[1];
-      v.split(' ').forEach(c => { if (c && !/^[a-z]/i.test(c) === false) add('.' + c, 'helper'); });
-    });
-    // id values
-    (line.match(/id\s*=\s*"([^"]+)"/g) || []).forEach(m => {
-      const v = m.match(/"([^"]+)"/)[1];
-      if (v) add('#' + v, 'helper');
+    // HTML standard tag names only (not class/id — those are project-specific)
+    const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
+    (line.match(/<\/?(\w+)/g) || []).forEach(t => {
+      const tag = t.replace(/[<\/]/g, '');
+      if (stdTags.includes(tag)) add('<' + tag + '>', 'core');
     });
   } else if (lang === 'css') {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
