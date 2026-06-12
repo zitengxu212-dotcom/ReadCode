@@ -8,80 +8,146 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-layout">
+  <div class="app-window">
+
     <!-- Left Sidebar -->
-    <nav class="sidebar" id="sidebar">
-      <div class="sidebar-icon active" data-panel="favorites" title="收藏">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M10 1.5l2.47 5.01 5.53.8-4 3.9.94 5.49L10 13.8l-4.94 2.6.94-5.49-4-3.9 5.53-.8L10 1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="sidebar-icon" data-panel="history" title="最近查看">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="sidebar-icon" data-panel="stats" title="学习统计">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <rect x="2" y="12" width="3" height="6" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
-          <rect x="8.5" y="7" width="3" height="11" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
-          <rect x="15" y="3" width="3" height="15" rx="0.5" stroke="currentColor" stroke-width="1.5"/>
-        </svg>
-      </div>
-      <div class="sidebar-spacer"></div>
+    <nav class="sidebar">
+      <button class="sidebar-btn active" data-panel="translate" title="代码翻译">
+        <i data-lucide="languages"></i>
+      </button>
+      <button class="sidebar-btn" data-panel="favorites" title="收藏">
+        <i data-lucide="star"></i>
+      </button>
+      <button class="sidebar-btn" data-panel="history" title="最近查看">
+        <i data-lucide="clock"></i>
+      </button>
+      <button class="sidebar-btn" data-panel="commands" title="命令库">
+        <i data-lucide="package"></i>
+      </button>
     </nav>
 
-    <!-- Right Content -->
-    <main class="content" id="content">
-      <!-- Favorites Panel -->
-      <section id="panel-favorites" class="panel active">
-        <!-- Hot Commands -->
-        <div class="section" id="hot-commands">
-          <h2>🔥 高频命令</h2>
-          <div id="hot-list" class="bar-list"></div>
-        </div>
+    <!-- Content Area -->
+    <main class="content">
 
-        <div class="section-divider"></div>
-
-        <!-- Search -->
-        <div class="section">
-          <input type="text" class="search-box" id="search-box" placeholder="搜索收藏...">
-        </div>
-
-        <!-- Favorites List -->
-        <div class="section" id="favorites-section">
-          <h2>⭐ 我的收藏 <span id="fav-count" class="count-badge">0</span></h2>
-          <div id="favorites-list"></div>
-          <div class="empty-state" id="fav-empty">暂无收藏<br><span style="font-size:11px">在 VSCode 中选中代码，按 Ctrl+R 查看解释并收藏</span></div>
-        </div>
-      </section>
-
-      <!-- History Panel -->
-      <section id="panel-history" class="panel">
-        <h2>📜 最近查看</h2>
-        <div id="history-list"></div>
-        <div class="empty-state" id="history-empty">暂无浏览记录</div>
-      </section>
-
-      <!-- Stats Panel -->
-      <section id="panel-stats" class="panel">
-        <h2>📊 学习统计</h2>
-        <div class="stats-grid" id="stats-grid">
-          <div class="stat-card">
-            <div class="stat-number" id="stat-today">0</div>
-            <div class="stat-label">今日查看</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number" id="stat-total">0</div>
-            <div class="stat-label">累计收藏</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number" id="stat-top">—</div>
-            <div class="stat-label">最常查询</div>
+      <!-- Panel: Translate -->
+      <div class="panel active" id="panel-translate">
+        <!-- Empty State -->
+        <div class="translate-empty" id="tr-empty">
+          <div class="tr-logo"><i data-lucide="languages"></i></div>
+          <div class="tr-title">代码翻译</div>
+          <div class="translate-input-row">
+            <select class="lang-select" id="tr-lang1">
+              <option value="js">JS</option>
+              <option value="ts">TS</option>
+              <option value="py">PY</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="json">JSON</option>
+            </select>
+            <input type="text" class="translate-input" id="tr-input1" placeholder="粘贴代码…">
+            <button class="translate-btn" id="tr-btn1">翻译</button>
           </div>
         </div>
-      </section>
+        <!-- Result State -->
+        <div class="translate-result" id="tr-result" style="display:none">
+          <div class="tr-topbar">
+            <select class="lang-select" id="tr-lang2">
+              <option value="js">JS</option>
+              <option value="ts">TS</option>
+              <option value="py">PY</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="json">JSON</option>
+            </select>
+            <input type="text" class="translate-input" id="tr-input2" placeholder="粘贴代码…">
+            <button class="translate-btn" id="tr-btn2">翻译</button>
+          </div>
+          <div class="tr-scroll" id="tr-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Panel: Favorites -->
+      <div class="panel" id="panel-favorites">
+        <!-- List View -->
+        <div class="scroll-area" id="fav-list">
+          <div class="stats-section" id="hot-commands">
+            <div class="stats-title"><i data-lucide="flame"></i> 高频统计</div>
+            <div id="hot-list"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="search-row">
+            <input type="text" class="search-input" id="fav-search" placeholder="搜索收藏...">
+            <div class="lang-filters" id="fav-filters">
+              <button class="lang-filter active" data-lang="all">全部</button>
+              <button class="lang-filter" data-lang="js">JS</button>
+              <button class="lang-filter" data-lang="ts">TS</button>
+              <button class="lang-filter" data-lang="py">PY</button>
+              <button class="lang-filter" data-lang="html">HTML</button>
+              <button class="lang-filter" data-lang="css">CSS</button>
+              <button class="lang-filter" data-lang="json">JSON</button>
+            </div>
+          </div>
+          <div class="card-list" id="favorites-list"></div>
+          <div class="empty-state" id="fav-empty">暂无收藏<br><span style="font-size:11px">在 VSCode 中选中代码，按 F6 查看解释并点击星标收藏</span></div>
+        </div>
+        <!-- Detail View -->
+        <div class="detail-view" id="fav-detail" style="display:none">
+          <div class="detail-header">
+            <button class="detail-back"><i data-lucide="arrow-left"></i></button>
+            <span class="lang-tag" id="fav-detail-lang">JS</span>
+          </div>
+          <div class="detail-scroll" id="fav-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Panel: History -->
+      <div class="panel" id="panel-history">
+        <div class="scroll-area">
+          <div class="search-row">
+            <input type="text" class="search-input" id="hist-search" placeholder="搜索最近查看...">
+            <div class="lang-filters" id="hist-filters">
+              <button class="lang-filter active" data-lang="all">全部</button>
+              <button class="lang-filter" data-lang="js">JS</button>
+              <button class="lang-filter" data-lang="ts">TS</button>
+              <button class="lang-filter" data-lang="py">PY</button>
+              <button class="lang-filter" data-lang="html">HTML</button>
+              <button class="lang-filter" data-lang="css">CSS</button>
+              <button class="lang-filter" data-lang="json">JSON</button>
+            </div>
+          </div>
+          <div id="history-list"></div>
+          <div class="empty-state" id="hist-empty">暂无浏览记录<br><span style="font-size:11px">在 VSCode 中选中代码按 F6 查看解释后自动记录</span></div>
+        </div>
+      </div>
+
+      <!-- Panel: Commands -->
+      <div class="panel" id="panel-commands">
+        <!-- List View -->
+        <div class="scroll-area" id="cmd-list-view">
+          <div class="search-row">
+            <input type="text" class="search-input" id="cmd-search" placeholder="搜索命令库...">
+            <div class="lang-filters" id="cmd-filters">
+              <button class="lang-filter active" data-lang="all">全部</button>
+              <button class="lang-filter" data-lang="js">JS</button>
+              <button class="lang-filter" data-lang="ts">TS</button>
+              <button class="lang-filter" data-lang="py">PY</button>
+              <button class="lang-filter" data-lang="html">HTML</button>
+              <button class="lang-filter" data-lang="css">CSS</button>
+              <button class="lang-filter" data-lang="json">JSON</button>
+            </div>
+          </div>
+          <div class="card-list" id="commands-list"></div>
+          <div class="empty-state" id="cmd-empty">命令库为空<br><span style="font-size:11px">在弹窗中点击单词旁的 + 按钮即可加入命令库</span></div>
+        </div>
+        <!-- Detail View -->
+        <div class="detail-view" id="cmd-detail" style="display:none">
+          <div class="detail-header">
+            <button class="detail-back"><i data-lucide="arrow-left"></i></button>
+            <span class="cmd-detail-word" id="cmd-detail-name"></span>
+          </div>
+          <div class="detail-scroll" id="cmd-detail-content"></div>
+        </div>
+      </div>
 
     </main>
   </div>

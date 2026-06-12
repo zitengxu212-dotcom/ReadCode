@@ -1,0 +1,171 @@
+{
+  "js": {
+    "fetch()": {
+      "definition": "发起 HTTP 请求，从服务器获取数据。就像打电话去餐厅点外卖——你报地址，外卖送到你手上。",
+      "analogy": "就像：快递员——你告诉他地址（URL），他把包裹（数据）取回来给你。",
+      "scenario": "用在：需要从后端 API 获取数据时，比如加载用户信息、获取列表数据、提交表单等。",
+      "template": "fetch('https://api.example.com/data')\n  .then(response => response.json())\n  .then(data => { /* 使用数据 */ })\n  .catch(error => { /* 处理错误 */ })",
+      "example": "const user = await fetch('/api/users/' + id).then(r => r.json())",
+      "related": ["await", ".then()", ".json()", ".catch()"]
+    },
+    "await": {
+      "definition": "暂停当前函数，等待一个异步操作完成后再继续。就像在餐厅等菜——点完菜（发起请求），等菜上桌（await）再吃。",
+      "analogy": "就像：等红绿灯——你必须在路口等绿灯（await），才能继续往前走。",
+      "scenario": "用在：调用任何返回 Promise 的函数时，用 await 让它变成同步等待，代码更易读。",
+      "template": "async function getData() {\n  const result = await fetch('/api/data')\n  const json = await result.json()\n  return json\n}",
+      "example": "const user = await fetch('/api/users').then(r => r.json())",
+      "related": ["fetch()", "async", ".then()"]
+    },
+    ".then()": {
+      "definition": "Promise 链式调用的下一步——当前一步完成后执行。就像流水线——第一道工序完成，自动交给下一道。",
+      "analogy": "就像：洗衣服的流程——放衣服（开始）→ 洗衣粉（.then() 加柔顺剂）→ 甩干（.then() 最终效果）。",
+      "scenario": "用在：处理异步操作的结果，逐步变换数据（获取 → 转 JSON → 使用数据）。",
+      "template": "fetch('/api/data')\n  .then(res => res.json())\n  .then(data => console.log(data))",
+      "example": "fetch('/api/users').then(r => r.json()).then(users => showUsers(users))",
+      "related": ["fetch()", ".catch()", "await"]
+    },
+    ".json()": {
+      "definition": "把服务器返回的原始数据转换成 JavaScript 对象。就像把收到的快递包裹拆开，拿出里面的东西。",
+      "analogy": "就像：翻译官——服务器说的是「JSON 语言」，.json() 把它翻译成 JavaScript 能懂的对象。",
+      "scenario": "用在：fetch 拿到响应（Response）后，调用 .json() 提取其中的 JSON 数据。",
+      "template": "fetch('/api/data')\n  .then(response => response.json())\n  .then(data => { /* data 就是可用的 JS 对象 */ })",
+      "example": "const users = await fetch('/api/users').then(r => r.json())",
+      "related": ["fetch()", ".then()", ".text()"]
+    },
+    ".catch()": {
+      "definition": "捕获异步操作中发生的任何错误。就像安全网——万一出问题了（网络断、接口挂），不会崩溃，而是优雅处理。",
+      "analogy": "就像：骑车戴头盔——正常时没感觉，摔倒了它保护你。",
+      "scenario": "用在：fetch 链末尾处理网络错误、接口报错等，防止未捕获的 Promise 错误。",
+      "template": "fetch('/api/data')\n  .then(res => res.json())\n  .catch(error => console.error('请求失败:', error))",
+      "example": "fetch('/api/users').then(r => r.json()).catch(() => showOfflineMessage())",
+      "related": ["fetch()", ".then()", "try", "catch"]
+    },
+    "async": {
+      "definition": "声明一个函数包含异步操作，允许在函数内部使用 await。就像给函数贴标签——「这个函数里可能有事要等」。",
+      "analogy": "就像：告诉朋友「我可能会来晚一点」——提前声明，大家好安排时间。",
+      "scenario": "用在：任何需要调用 fetch、读文件、定时器等异步操作的函数前。",
+      "template": "async function loadUsers() {\n  const res = await fetch('/api/users')\n  return res.json()\n}",
+      "example": "async function getData() { return await fetch('/api').then(r => r.json()) }",
+      "related": ["await", "fetch()"]
+    },
+    "console.log()": {
+      "definition": "在浏览器或终端的控制台打印信息，用于调试程序。就像程序员的眼睛——帮你看到代码运行时内部发生了什么。",
+      "analogy": "就像：汽车仪表盘——让你看到速度、油量等内部状态。",
+      "scenario": "用在：开发时检查变量值、确认函数被调用、排查 bug。上线前应移除或替换。",
+      "template": "console.log('变量值:', myVar)\nconsole.log('函数执行到了这里')",
+      "example": "console.log('User data:', user)",
+      "related": ["console.error()", "console.table()"]
+    },
+    "map()": {
+      "definition": "对数组里的每个元素做同样的处理，返回一个新数组。就像流水线的加工站——每个零件经过都做相同加工。",
+      "analogy": "就像：给全班同学每人发一本书——拿到名单（数组），逐个发书（map 处理），发完后你有了一个「已发书的人」列表（新数组）。",
+      "scenario": "用在：需要对列表中每个元素做变换时，比如给所有价格加税、把所有名字转大写。",
+      "template": "const newArray = oldArray.map(item => {\n  return /* 对 item 做变换 */\n})",
+      "example": "const names = users.map(u => u.name.toUpperCase())",
+      "related": ["filter()", "reduce()", "forEach()"]
+    },
+    "filter()": {
+      "definition": "筛选数组中满足条件的元素。就像筛子——放进去一把沙子，漏出来的只有符合大小的颗粒。",
+      "analogy": "就像：考试及格线——全班成绩里，只挑出 60 分以上的（filter），不及格的被过滤掉。",
+      "scenario": "用在：需要从列表中选出满足特定条件的项，比如选出所有待办事项中已完成的。",
+      "template": "const filtered = array.filter(item => {\n  return /* 条件：true 保留，false 丢弃 */\n})",
+      "example": "const adults = people.filter(p => p.age >= 18)",
+      "related": ["map()", "reduce()", "find()"]
+    }
+  },
+  "py": {
+    "def": {
+      "definition": "定义一个函数，把一段代码打包成可复用的单元。就像给一组操作起个名字——下次用这个名字就执行全套。",
+      "analogy": "就像：菜谱——「番茄炒蛋怎么做」是一个 def，你每次说「做番茄炒蛋」就按菜谱来一遍。",
+      "scenario": "用在：所有需要封装可复用逻辑的地方，组织代码、避免重复。",
+      "template": "def 函数名(参数1, 参数2):\n    \"\"\"文档字符串\"\"\"\n    # 函数体\n    return 结果",
+      "example": "def greet(name):\n    return f'你好, {name}'",
+      "related": ["class", "return", "import"]
+    },
+    "import": {
+      "definition": "引入其他模块或包的代码。就像借东西——别的文件写好的功能，import 一下就能用。",
+      "analogy": "就像：图书馆借书——你要用某个作者的知识（第三方库），import 就是填借书卡把书拿到手。",
+      "scenario": "用在：文件顶部，引入 Python 内置模块（os, json, datetime）或第三方库（requests, flask）。",
+      "template": "import module_name\nfrom module_name import specific_function\nimport module_name as alias",
+      "example": "import json\nfrom datetime import datetime\nimport numpy as np",
+      "related": ["from", "as", "def"]
+    },
+    "open()": {
+      "definition": "打开一个文件进行读取或写入。就像用钥匙开门——打开后才能读里面的内容或放东西进去。",
+      "analogy": "就像：开冰箱——open 就是拉开门，然后你可以看里面有什么（read）或放东西进去（write），最后要关门（close）。",
+      "scenario": "用在：读写文本文件、日志文件、配置文件等。推荐使用 with open() 自动关闭文件。",
+      "template": "with open('file.txt', 'r', encoding='utf-8') as f:\n    content = f.read()",
+      "example": "with open('data.json', 'r') as f:\n    data = json.load(f)",
+      "related": ["with", "json.load()", "read()", "write()"]
+    },
+    "json.load()": {
+      "definition": "把 JSON 格式的字符串或文件内容转成 Python 字典。就像把一封信翻译成你的语言——原来是一堆字符，load 后变成 Python 能操作的对象。",
+      "analogy": "就像：拆快递——快递盒（JSON 字符串）拆开，拿出里面的东西（Python dict）。",
+      "scenario": "用在：读取 JSON 配置文件、API 返回数据、本地存储文件时。",
+      "template": "import json\nwith open('data.json', 'r') as f:\n    data = json.load(f)",
+      "example": "data = json.loads('{\"name\": \"Alice\"}')",
+      "related": ["open()", "json.dumps()", "with"]
+    },
+    "list()": {
+      "definition": "Python 最常用的有序集合类型，可以存放任意类型的数据。就像购物清单——可以添加、删除、修改每一项。",
+      "analogy": "就像：排队——第一个人（索引 0）、第二个人（索引 1），可以用 append() 加人到队尾，pop() 从队尾移除。",
+      "scenario": "用在：存储一组有序数据，需要增删改查的场景，比如用户列表、文件名列表。",
+      "template": "mylist = ['a', 'b', 'c']\nmylist.append('d')\nitem = mylist[0]",
+      "example": "users = ['Alice', 'Bob', 'Charlie']",
+      "related": ["dict()", "tuple()", "append()", "pop()"]
+    }
+  },
+  "html": {
+    "<div>": {
+      "definition": "HTML 中最通用的容器标签。就像收纳箱——你可以在里面放任何东西，但它本身不影响内容。",
+      "analogy": "就像：快递纸箱——本身不显眼，但把东西分类装好后，搬家和整理都方便。",
+      "scenario": "用在：组合多个元素为一组、页面布局分区、配合 CSS 做卡片/面板等。",
+      "template": "<div class=\"container\">\n  <div class=\"header\">...</div>\n  <div class=\"body\">...</div>\n</div>",
+      "example": "<div class=\"card\"><h2>标题</h2><p>内容</p></div>",
+      "related": ["<section>", "<article>", "<span>"]
+    },
+    "<section>": {
+      "definition": "表示页面中一个有主题的内容区段。比 div 更有语义——告诉搜索引擎和辅助工具「这是一个独立章节」。",
+      "analogy": "就像：书的章节——每个 <section> 是一章，有自己的标题和内容，读者可以快速定位。",
+      "scenario": "用在：页面分区（banner、features、footer）、文章的段落分组、Tab 切换的每个面板。",
+      "template": "<section class=\"features\">\n  <h2>功能特点</h2>\n  <p>...</p>\n</section>",
+      "example": "<section id=\"about\"><h2>关于我们</h2></section>",
+      "related": ["<div>", "<article>", "<header>", "<footer>"]
+    },
+    "<form>": {
+      "definition": "表单标签，包含输入控件（输入框、按钮、复选框等）用于收集用户数据并提交。就像银行柜台的单子——你填好信息（姓名、密码），按提交（submit）送到后台。",
+      "analogy": "就像：考试答题卡——你涂黑答案（填表单），交卷（submit）后老师批改（后端处理）。",
+      "scenario": "用在：登录/注册页面、搜索框、问卷、设置页面等。",
+      "template": "<form action=\"/submit\" method=\"POST\">\n  <input type=\"text\" name=\"username\">\n  <button type=\"submit\">提交</button>\n</form>",
+      "example": "<form onsubmit=\"handleLogin(event)\"><input type=\"email\"><button>登录</button></form>",
+      "related": ["<input>", "<button>", "<label>"]
+    }
+  },
+  "css": {
+    "display": {
+      "definition": "决定元素以什么方式布局。block 占一整行，inline 同行排列，flex 变成弹性容器，none 完全隐藏。",
+      "analogy": "就像：书架排列——block 是一本竖放的书独占一列，inline 是平放的书可以多本并排，flex 是自动调节间距让书整齐排列。",
+      "scenario": "用在：几乎所有布局场景——控制元素是否可见、如何排列、是否弹性伸缩。",
+      "template": ".container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}",
+      "example": "display: flex; justify-content: space-between;",
+      "related": ["flex-direction", "justify-content", "align-items", "position"]
+    },
+    "justify-content": {
+      "definition": "控制 flex 容器中元素在主轴（水平方向）上的对齐方式。就像排队时调整人与人之间的间距。",
+      "analogy": "就像：在一条长凳上安排几个人坐下——center 是居中挤在一起，space-between 是尽量拉开坐两端，space-around 是每个人周围留等量空间。",
+      "scenario": "用在：导航栏（space-between 把 logo 和菜单分两端）、居中对齐（center）、等距排列。",
+      "template": ".nav {\n  display: flex;\n  justify-content: space-between;\n}",
+      "example": "justify-content: center; align-items: center;",
+      "related": ["display", "align-items", "flex-direction"]
+    },
+    "border-radius": {
+      "definition": "给元素的角加圆角，值越大角越圆。就像把一张方纸的四角剪成圆角——从尖锐变得柔和。",
+      "analogy": "就像：手机屏幕的圆角处理——直角看起来锐利，圆角让人感觉舒适现代化。",
+      "scenario": "用在：按钮、卡片、图片、输入框等几乎所有需要视觉柔和的元素。",
+      "template": ".card {\n  border-radius: 12px;\n}",
+      "example": "border-radius: 50%; /* 完美圆形 */",
+      "related": ["overflow", "box-shadow"]
+    }
+  },
+  "json": {}
+}
