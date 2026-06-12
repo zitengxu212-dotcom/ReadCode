@@ -171,7 +171,6 @@ async function chat(messages) {
  */
 function quickScanWordNames(code, language) {
   if (!code) return [];
-  const line = code.split('\n')[0];
   const seen = new Set();
   const words = [];
 
@@ -184,37 +183,37 @@ function quickScanWordNames(code, language) {
      'if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del',
      'pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'
     ].forEach(kw => {
-      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
+      if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
-    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const n = m.replace(/\s*\($/, '') + '()';
       if (!/^(def|class|if|for|while|with|return)$/.test(n.replace('()',''))) add(n);
     });
   } else if (language && (language.toLowerCase().includes('html'))) {
     const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
-    (line.match(/<\/?(\w+)/g) || []).forEach(t => {
+    (code.match(/<\/?(\w+)/g) || []).forEach(t => {
       const tag = t.replace(/[<\/]/g, '');
       if (stdTags.includes(tag)) add('<' + tag + '>');
     });
     const stdAttrs = ['class','id','type','src','href','alt','title','name','value','placeholder','disabled','checked','required','readonly','style'];
     stdAttrs.forEach(attr => {
-      if (line.match(new RegExp('\\b' + attr + '\\s*='))) add(attr);
+      if (code.match(new RegExp('\\b' + attr + '\\s*='))) add(attr);
     });
   } else if (language && (language.toLowerCase().includes('css'))) {
-    (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
+    (code.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
   } else {
     // JS/TS/JSON — ECMAScript spec keywords (complete)
     ['function','class','return','import','export','new','yield','throw',
      'if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void',
      'const','let','var','break','continue','static','get','set','true','false','null','undefined'
     ].forEach(kw => {
-      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
+      if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
-    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const n = m.replace(/\s*\($/, '') + '()';
       if (!/^(if|for|while|switch|catch|return)$/.test(n.replace('()',''))) add(n);
     });
-    (line.match(/\.(\w+)\s*\(/g) || []).forEach(m => add(m.replace(/\s*\($/, '()')));
+    (code.match(/\.(\w+)\s*\(/g) || []).forEach(m => add(m.replace(/\s*\($/, '()')));
   }
 
   console.log('[AI:prompt] Quick-scanned words:', words.join(', ') || '(none)');

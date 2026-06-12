@@ -311,7 +311,6 @@ function toggleWordDetail(card) {
  */
 function quickScanWords(code, lang) {
   if (!code) return [];
-  const line = code.split('\n')[0];
   const words = [];
   const seen = new Set();
 
@@ -327,43 +326,43 @@ function quickScanWords(code, lang) {
     const pyCore = ['def','class','import','from','return','yield','raise'];
     const pyHelper = ['if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del'];
     const pyAux = ['pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'];
-    pyCore.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
-    pyHelper.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
-    pyAux.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
+    pyCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
+    pyHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
+    pyAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
     // Function calls
-    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const name = m.replace(/\s*\($/, '') + '()';
       if (!/^(def|class|if|for|while|with|return)$/.test(name.replace('()',''))) add(name, 'core');
     });
   } else if (lang === 'html') {
     // Standard tag names (HTML spec)
     const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
-    (line.match(/<\/?(\w+)/g) || []).forEach(t => {
+    (code.match(/<\/?(\w+)/g) || []).forEach(t => {
       const tag = t.replace(/[<\/]/g, '');
       if (stdTags.includes(tag)) add('<' + tag + '>', 'core');
     });
     // Standard attribute names (HTML spec — universal, not project-specific)
     const stdAttrs = ['class','id','type','src','href','alt','title','name','value','placeholder','disabled','checked','required','readonly','style','target','rel','method','action','for','maxlength','min','max','step','rows','cols','width','height'];
     stdAttrs.forEach(attr => {
-      if (line.match(new RegExp('\\b' + attr + '\\s*='))) add(attr, 'helper');
+      if (code.match(new RegExp('\\b' + attr + '\\s*='))) add(attr, 'helper');
     });
   } else if (lang === 'css') {
-    (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
+    (code.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
   } else {
     // JS/TS — ECMAScript spec keywords (complete, not ad-hoc)
     const jsCore = ['function','class','return','import','export','new','yield','throw'];
     const jsHelper = ['if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void'];
     const jsAux = ['const','let','var','break','continue','static','get','set','true','false','null','undefined'];
-    jsCore.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
-    jsHelper.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
-    jsAux.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
+    jsCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
+    jsHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
+    jsAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
     // Function calls: foo()
-    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const name = m.replace(/\s*\($/, '') + '()';
       if (!/^(if|for|while|switch|catch|return)$/.test(name.replace('()',''))) add(name, 'core');
     });
     // Method calls: .then()
-    (line.match(/\.(\w+)\s*\(/g) || []).forEach(m => {
+    (code.match(/\.(\w+)\s*\(/g) || []).forEach(m => {
       add(m.replace(/\s*\($/, '()'), 'aux');
     });
   }
