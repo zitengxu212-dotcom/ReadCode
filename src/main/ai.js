@@ -180,6 +180,11 @@ function buildPrompt(codeData) {
     ? ast.tree.filter(n => n.type !== 'selection')
     : [];
 
+  // Extract word names from AST (if available)
+  const astWords = (ast && ast.words && ast.words.length > 0)
+    ? ast.words.map(w => w.name)
+    : [];
+
   // Build parent chain text
   let parentText = '';
   if (parentChain.length > 0) {
@@ -214,6 +219,12 @@ function buildPrompt(codeData) {
     `语言：${language || '未知'}`,
     ``,
     parentText,
+    astWords.length > 0 ? [
+      '【代码中的关键单词】',
+      ...astWords.map((w, i) => `  ${i + 1}. ${w}`),
+      '',
+      '请为以上每个单词提供一个简短通俗的中文解释（≤15字），并标注重要性（core=核心操作 / helper=辅助 / aux=附属）。'
+    ].join('\n') : '',
     `选中的代码：`,
     '```',
     sourceCode,
@@ -223,6 +234,7 @@ function buildPrompt(codeData) {
     '{',
     '  "summary": "一句话概括选中代码的作用（≤40字，通俗易懂）",',
     parentExplainsSchema ? `  "parentExplains": [\n${parentExplainsSchema}\n  ],` : '',
+    astWords.length > 0 ? `  "words": [\n${astWords.map((w, i) => `    {"name": "${w}", "hint": "通俗解释（≤15字）", "importance": "core|helper|aux"}`).join(',\n')}\n  ],` : '',
     '  "lineDetail": "逐行解释这段代码，用通俗的中文，适合编程初学者理解。可以用简单的 Markdown 格式（仅限加粗和列表）"',
     '}'
   ].filter(Boolean).join('\n');
@@ -276,7 +288,8 @@ function parseResponse(text, parentCount) {
   const result = {
     summary: parsed.summary || '',
     parentExplains: [],
-    lineDetail: parsed.lineDetail || ''
+    lineDetail: parsed.lineDetail || '',
+    words: []
   };
 
   // Ensure parentExplains matches parentCount
@@ -286,6 +299,18 @@ function parseResponse(text, parentCount) {
   // Pad with empty strings if AI returned fewer
   while (result.parentExplains.length < parentCount) {
     result.parentExplains.push('');
+  }
+
+  // Validate and normalize words
+  if (Array.isArray(parsed.words)) {
+    result.words = parsed.words
+      .filter(w => w && typeof w.name === 'string' && w.name.length > 0)
+      .map(w => ({
+        name: w.name,
+        hint: typeof w.hint === 'string' ? w.hint : '',
+        importance: ['core', 'helper', 'aux'].includes(w.importance) ? w.importance : 'helper'
+      }))
+      .slice(0, 8);
   }
 
   return result;

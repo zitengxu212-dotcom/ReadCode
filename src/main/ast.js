@@ -171,10 +171,14 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   // Extract APIs: collect function calls within the selection node
   const apis = extractAPIs(node, source);
 
+  // Extract words: code tokens with importance levels
+  const words = extractWords(node, source, lang);
+
   return {
     breadcrumb: breadcrumb || path.basename(filePath),
     tree: chain,
-    apis: apis.slice(0, 5) // max 5 per spec
+    apis: apis.slice(0, 5), // max 5 per spec
+    words: words
   };
 }
 
@@ -502,4 +506,4 @@ async function analyzeCodeString(source, language) {
   };
 }
 
-module.exports = { initParser, analyzeSelection, analyzeCodeString };
+module.exports = { initParser, analyzeSelection, analyzeCodeString, extractWords };
