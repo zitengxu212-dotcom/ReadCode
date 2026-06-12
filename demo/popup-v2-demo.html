@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>弹窗 V2 Demo · ReadCode</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI Variable', 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #E8ECF1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* ── Lucide icon base ─────────────────────────── */
+  .lucide-icon {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    stroke-width: 1.2;
+  }
+
+  /* ── Card Container ──────────────────────────── */
+  .popup-card {
+    width: 420px;
+    max-width: 100%;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    border: 1px solid rgba(0,0,0,0.06);
+    font-size: 13px;
+    color: #1A1A1A;
+  }
+
+  /* ── Layer 1: Code Header ────────────────────── */
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .lang-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .lang-tag.js  { background: rgba(247,223,30,0.15); color: #BBA514; }
+  .lang-tag.py  { background: rgba(55,118,171,0.15); color: #295A83; }
+  .lang-tag.html{ background: rgba(227,79,38,0.15);  color: #B33D1C; }
+  .lang-tag.css { background: rgba(21,114,182,0.15); color: #0F5690; }
+  .lang-tag.json{ background: rgba(107,107,107,0.15);color: #4B4B4B; }
+
+  .selected-code {
+    flex: 1;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: #1A1A1A;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    max-width: 280px;
+    cursor: pointer;
+    transition: max-width 0.25s ease;
+  }
+  .selected-code.expanded {
+    white-space: normal;
+    word-break: break-all;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  /* top-right action buttons */
+  .top-action {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9B9B9B;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .top-action:hover { color: #1A1A1A; background: rgba(0,0,0,0.04); }
+  .top-action.active { color: #2563EB; }
+
+  /* ── Section blocks ──────────────────────────── */
+  .section {
+    margin-bottom: 20px;
+  }
+  .section:last-child { margin-bottom: 0; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563EB;
+    margin-bottom: 6px;
+  }
+  .section-title .lucide-icon {
+    stroke: #2563EB;
+  }
+  .section-body {
+    font-size: 13px;
+    color: #6B6B6B;
+    line-height: 1.55;
+  }
+  .section-body code {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px;
+    background: #F2F3F5;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #1A1A1A;
+  }
+
+  /* ── Word Cards ──────────────────────────────── */
+  .word-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .word-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid rgba(37,99,235,0.15);
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+  }
+  .word-card:hover { border-color: rgba(37,99,235,0.30); }
+  .word-info { min-width: 0; }
+  .word-name {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .word-name.core   { font-weight: 600; color: #1A1A1A; }
+  .word-name.helper { font-weight: 400; color: #6B6B6B; }
+  .word-name.aux    { font-weight: 400; color: #9B9B9B; }
+  .word-hint {
+    font-size: 11px;
+    color: #6B6B6B;
+    line-height: 1.4;
+  }
+  .word-add {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: #9B9B9B;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s, background 0.2s;
+    margin-left: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .word-add:hover { color: #1A1A1A; background: rgba(0,0,0,0.04); }
+  .word-add.saved  { color: #16A34A; }
+
+  /* ── Parent Structure ────────────────────────── */
+  .breadcrumb {
+    font-size: 11px;
+    color: #6B6B6B;
+    margin-bottom: 8px;
+  }
+  .tree-sep {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background: #E8E8E8;
+    margin-bottom: 8px;
+  }
+  .tree-list { padding-left: 0; list-style: none; }
+  .tree-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 10px;
+    position: relative;
+  }
+  .tree-node:last-child { padding-bottom: 0; }
+  .tree-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    background: #C0C0C0;
+  }
+  .tree-dot.active {
+    width: 8px;
+    height: 8px;
+    background: #2563EB;
+    margin-top: 5px;
+  }
+  .tree-line {
+    position: absolute;
+    left: 2.5px;
+    top: 14px;
+    bottom: 0;
+    width: 1px;
+    background: #E0E0E0;
+  }
+  .tree-node:last-child .tree-line { display: none; }
+  .tree-content { flex: 1; min-width: 0; }
+  .tree-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1A1A;
+  }
+  .tree-desc {
+    font-size: 11px;
+    color: #6B6B6B;
+    margin-top: 1px;
+  }
+  .tree-highlight {
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: rgba(37,99,235,0.04);
+    border-radius: 8px;
+  }
+  .tree-highlight-code {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: #1A1A1A;
+  }
+  .tree-highlight-path {
+    font-size: 11px;
+    color: #9B9B9B;
+    margin-top: 2px;
+  }
+
+  /* ── Demo note ─────────────────────────────────── */
+  .demo-note {
+    margin-top: 24px;
+    padding: 12px 14px;
+    background: #FAFAFA;
+    border-radius: 10px;
+    font-size: 11px;
+    color: #9B9B9B;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .demo-note strong { color: #6B6B6B; }
+</style>
+</head>
+<body>
+
+<div class="popup-card" id="popup">
+
+  <!-- ═══ Layer 1: Code Header ═══ -->
+  <div class="code-header">
+    <span class="lang-tag js">JS</span>
+    <span class="selected-code" title="点击展开/折叠完整代码">const user = await fetch('/api/users').then(r => r.json())</span>
+
+    <!-- Star (Lucide: star) -->
+    <button class="top-action" id="btn-bookmark" title="收藏">
+      <i data-lucide="star" class="lucide-icon"></i>
+    </button>
+
+    <!-- Close (Lucide: x) -->
+    <button class="top-action" id="btn-close" title="关闭">
+      <i data-lucide="x" class="lucide-icon"></i>
+    </button>
+  </div>
+
+  <!-- ═══ Layer 2: Summary 概述 ═══ -->
+  <div class="section">
+    <div class="section-title">
+      <i data-lucide="message-circle" class="lucide-icon"></i>
+      概述
+    </div>
+    <div class="section-body">异步请求用户数据，拿到响应后解析成 JSON 对象并存入变量。</div>
+  </div>
+
+  <!-- ═══ Layer 3: AI Detail 详解 ═══ -->
+  <div class="section">
+    <div class="section-title">
+      <i data-lucide="search" class="lucide-icon"></i>
+      详解
+    </div>
+    <div class="section-body">
+      这行代码是一个异步操作链条：
+      <br><br>
+      <strong>1.</strong> <code>fetch('/api/users')</code> 像一个快递员去服务器取数据。
+      <br>
+      <strong>2.</strong> <code>.then(r => r.json())</code> 拿到响应包裹后拆箱，把 JSON 文本转成 JS 对象。
+      <br>
+      <strong>3.</strong> <code>await</code> 让代码在这一行"停下来"，等快递员回来再继续往下跑。
+      <br>
+      <strong>4.</strong> <code>const user</code> 把拆箱后的数据存进一个叫 <code>user</code> 的盒子。
+    </div>
+  </div>
+
+  <!-- ═══ Layer 4: Word Cards 单词卡片 ═══ -->
+  <div class="section">
+    <div class="section-title">
+      <i data-lucide="file-text" class="lucide-icon"></i>
+      代码单词
+    </div>
+    <div class="word-card-list">
+
+      <!-- Core: fetch -->
+      <div class="word-card">
+        <div class="word-info">
+          <div class="word-name core">fetch()</div>
+          <div class="word-hint">发起 HTTP 网络请求，像快递员去服务器取包裹</div>
+        </div>
+        <button class="word-add saved" title="已加入命令库">
+          <i data-lucide="check" class="lucide-icon"></i>
+        </button>
+      </div>
+
+      <!-- Important: await -->
+      <div class="word-card">
+        <div class="word-info">
+          <div class="word-name helper">await</div>
+          <div class="word-hint">暂停代码执行，等待异步操作完成再继续</div>
+        </div>
+        <button class="word-add" title="加入命令库">
+          <i data-lucide="plus" class="lucide-icon"></i>
+        </button>
+      </div>
+
+      <!-- Important: .then -->
+      <div class="word-card">
+        <div class="word-info">
+          <div class="word-name helper">.then()</div>
+          <div class="word-hint">Promise 成功后执行的回调，处理上一步返回的结果</div>
+        </div>
+        <button class="word-add saved" title="已加入命令库">
+          <i data-lucide="check" class="lucide-icon"></i>
+        </button>
+      </div>
+
+      <!-- Aux: .json -->
+      <div class="word-card">
+        <div class="word-info">
+          <div class="word-name aux">.json()</div>
+          <div class="word-hint">将 HTTP 响应体解析为 JavaScript 对象</div>
+        </div>
+        <button class="word-add" title="加入命令库">
+          <i data-lucide="plus" class="lucide-icon"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ Layer 5: Parent Structure 父级结构 ═══ -->
+  <div class="section">
+    <div class="section-title">
+      <i data-lucide="git-branch" class="lucide-icon"></i>
+      父级结构
+    </div>
+    <div class="breadcrumb">UserService ▸ getUserProfile()</div>
+    <span class="tree-sep"></span>
+    <div class="tree-list">
+      <div class="tree-node">
+        <div class="tree-dot"></div>
+        <div class="tree-line"></div>
+        <div class="tree-content">
+          <div class="tree-name">UserService</div>
+          <div class="tree-desc">用户服务的业务逻辑封装，管理所有用户相关操作</div>
+        </div>
+      </div>
+      <div class="tree-node">
+        <div class="tree-dot active"></div>
+        <div class="tree-content">
+          <div class="tree-name">getUserProfile()</div>
+          <div class="tree-desc">获取当前登录用户的个人信息</div>
+          <div class="tree-highlight">
+            <div class="tree-highlight-code">const user = await fetch('/api/users')...</div>
+            <div class="tree-highlight-path">src/services/user.ts:42</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Demo note ────────────────────────────────── -->
+<div class="demo-note" style="width: 420px; max-width: 100%;">
+  <strong>Demo</strong> · 弹窗 V2 新五层布局<br>
+  代码截断 → 概述 → 详解 → 单词卡片 → 父级结构<br>
+  标题蓝色 · Lucide 图标库 · 粗体=核心 / 细体=辅助
+</div>
+
+<!-- Lucide CDN -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<script>
+  // ── Render all Lucide icons ────────────────────
+  lucide.createIcons({
+    attrs: {
+      'stroke-width': '1.2',
+      'width': '16',
+      'height': '16',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    }
+  });
+
+  // ── Star toggle (fill on active) ──────────────
+  const btnBookmark = document.getElementById('btn-bookmark');
+  let bookmarked = false;
+
+  btnBookmark.addEventListener('click', function(e) {
+    e.stopPropagation();
+    bookmarked = !bookmarked;
+    const svg = btnBookmark.querySelector('svg');
+    if (bookmarked) {
+      svg.setAttribute('fill', '#2563EB');
+      svg.setAttribute('stroke', '#2563EB');
+      btnBookmark.classList.add('active');
+    } else {
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      btnBookmark.classList.remove('active');
+    }
+  });
+
+  // ── Code expand/collapse ─────────────────────
+  document.querySelector('.selected-code').addEventListener('click', function() {
+    this.classList.toggle('expanded');
+    this.title = this.classList.contains('expanded') ? '点击折叠' : '点击展开完整代码';
+  });
+
+  // ── Close button ─────────────────────────────
+  document.getElementById('btn-close').addEventListener('click', function(e) {
+    e.stopPropagation();
+    const card = document.getElementById('popup');
+    card.style.opacity = '0';
+    card.style.transition = 'opacity 0.15s ease-in';
+  });
+
+  // ── Word add/remove toggle ───────────────────
+  document.querySelectorAll('.word-add').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const isSaved = this.classList.contains('saved');
+      if (isSaved) {
+        this.classList.remove('saved');
+        this.title = '加入命令库';
+        this.querySelector('i').setAttribute('data-lucide', 'plus');
+      } else {
+        this.classList.add('saved');
+        this.title = '已加入命令库';
+        this.querySelector('i').setAttribute('data-lucide', 'check');
+      }
+      // Re-render this icon
+      lucide.createIcons({
+        elements: [this.querySelector('i')],
+        attrs: {
+          'stroke-width': '1.2',
+          'width': '16',
+          'height': '16',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
