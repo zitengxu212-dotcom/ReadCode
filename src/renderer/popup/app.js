@@ -232,7 +232,7 @@ function renderCodeHeader(data) {
 function renderWords(words) {
   const container = document.getElementById('word-list');
   if (!words || words.length === 0) {
-    container.innerHTML = '<span class="word-empty">未检测到代码单词</span>';
+    container.innerHTML = '<span class="word-empty">未检测到关键代码</span>';
     return;
   }
 

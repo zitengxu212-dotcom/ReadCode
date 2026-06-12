@@ -193,7 +193,7 @@ function showFavDetail(id) {
     html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="search"></i> 详解</div><div style="font-size:12px;color:#6B6B6B;line-height:1.6">${fav.detail}</div></div>`;
   }
   if (fav.words && fav.words.length) {
-    html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="file-text"></i> 代码单词</div><div>${fav.words.map(w => `<span class="word-card-sm"><span class="word-name-sm ${w.importance || 'helper'}">${escapeHtml(w.name)}</span>${w.hint ? `<span class="word-hint-sm">${escapeHtml(w.hint)}</span>` : ''}</span>`).join('')}</div></div>`;
+    html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="file-text"></i> 关键代码</div><div>${fav.words.map(w => `<span class="word-card-sm"><span class="word-name-sm ${w.importance || 'helper'}">${escapeHtml(w.name)}</span>${w.hint ? `<span class="word-hint-sm">${escapeHtml(w.hint)}</span>` : ''}</span>`).join('')}</div></div>`;
   }
   if (fav.parents && fav.parents.length) {
     html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="git-branch"></i> 父级结构</div><div class="detail-tree">`;
@@ -419,7 +419,7 @@ function showTranslateResult(result, language, code) {
 
   const words = ai.words && ai.words.length ? ai.words : (ast.words || []);
   if (words.length) {
-    html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="file-text"></i> 代码单词</div><div>${words.map(w => `<span class="word-card-sm"><span class="word-name-sm ${w.importance || 'helper'}">${escapeHtml(w.name)}</span>${w.hint ? `<span class="word-hint-sm">${escapeHtml(w.hint)}</span>` : ''}</span>`).join('')}</div></div>`;
+    html += `<div class="detail-block"><div class="content-subtitle"><i data-lucide="file-text"></i> 关键代码</div><div>${words.map(w => `<span class="word-card-sm"><span class="word-name-sm ${w.importance || 'helper'}">${escapeHtml(w.name)}</span>${w.hint ? `<span class="word-hint-sm">${escapeHtml(w.hint)}</span>` : ''}</span>`).join('')}</div></div>`;
   }
 
   const tree = ast.tree || [];
