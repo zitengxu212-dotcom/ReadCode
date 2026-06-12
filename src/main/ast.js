@@ -132,7 +132,7 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
       chain.unshift({
         type: type,
         name: extractName(current, source),
-        desc: nodeTypeLabel(type),
+        desc: nodeTypeLabel(type, current),
         startRow: current.startPosition.row + 1,
         indent: 0 // will be set after
       });
@@ -203,9 +203,8 @@ function isStructureNode(type) {
     // HTML/CSS
     'stylesheet',
     'rule_set',
-    'element',
-    'start_tag',
-    'end_tag'
+    'element'
+    // Note: start_tag/end_tag excluded — they duplicate `element`
   ];
   return structural.includes(type);
 }
@@ -214,9 +213,18 @@ function isStructureNode(type) {
  * Extract a human-readable name from a structure node.
  */
 function extractName(node, source) {
-  // Try to find the name child
+  // Try to find the name child (works for functions, classes, HTML tags)
   const nameNode = node.childForFieldName?.('name');
-  if (nameNode) return nameNode.text;
+  if (nameNode) {
+    const tag = nameNode.text;
+    // For HTML elements: enrich with class/id if present
+    if (node.type === 'element') {
+      const attrs = extractTagAttrs(node, source);
+      if (attrs.id) return tag + '#' + attrs.id;
+      if (attrs.class) return tag + '.' + attrs.class.split(' ')[0]; // first class only
+    }
+    return tag;
+  }
 
   // Fallback: first line of the node text
   const text = node.text.split('\n')[0].trim();
@@ -224,9 +232,64 @@ function extractName(node, source) {
 }
 
 /**
+ * Extract id and class from an HTML element's start tag.
+ */
+function extractTagAttrs(node, source) {
+  const result = { id: null, class: null };
+  try {
+    const text = node.text;
+    const startTag = text.split('>')[0] + '>';
+    const idMatch = startTag.match(/\sid\s*=\s*"([^"]+)"/);
+    if (idMatch) result.id = idMatch[1];
+    const classMatch = startTag.match(/\sclass\s*=\s*"([^"]+)"/);
+    if (classMatch) result.class = classMatch[1];
+  } catch (e) { /* ignore */ }
+  return result;
+}
+
+/**
  * Human-readable label for node types.
  */
-function nodeTypeLabel(type) {
+function nodeTypeLabel(type, node) {
+  // For HTML elements: derive label from tag name
+  if (type === 'element' && node) {
+    const nameNode = node.childForFieldName?.('name');
+    if (nameNode) {
+      const tag = nameNode.text.toLowerCase();
+      const tagLabels = {
+        'body': '页面根',
+        'head': '页面头',
+        'header': '页头区',
+        'footer': '页脚区',
+        'nav': '导航栏',
+        'main': '主内容',
+        'section': '区段',
+        'article': '文章',
+        'aside': '侧栏',
+        'div': '容器',
+        'span': '内联文本',
+        'p': '段落',
+        'h1': '大标题', 'h2': '标题', 'h3': '小标题',
+        'h4': '小标题', 'h5': '小标题', 'h6': '小标题',
+        'button': '按钮',
+        'a': '链接',
+        'form': '表单',
+        'input': '输入框',
+        'label': '标签文本',
+        'img': '图片',
+        'ul': '列表', 'ol': '有序列表', 'li': '列表项',
+        'table': '表格', 'tr': '表格行', 'td': '单元格',
+        'script': '脚本',
+        'style': '样式',
+        'link': '资源链接',
+        'meta': '元信息',
+        'title': '页面标题'
+      };
+      if (tagLabels[tag]) return tagLabels[tag];
+      return '元素 <' + tag + '>';
+    }
+  }
+
   const labels = {
     // Programming
     'program': '文件',
@@ -244,10 +307,7 @@ function nodeTypeLabel(type) {
     'array': '数组',
     // HTML/CSS
     'stylesheet': '样式表',
-    'rule_set': 'CSS 规则',
-    'element': '元素',
-    'start_tag': '标签',
-    'end_tag': '标签'
+    'rule_set': 'CSS 规则'
   };
   return labels[type] || type;
 }
