@@ -56,13 +56,16 @@ document.getElementById('btn-bookmark').addEventListener('click', function() {
 // ── Phase 1: AST Data (immediate) ─────────────────────────────────
 function renderPhase1(data) {
   const ast = data.ast;
-  console.log('[Popup] Phase 1 — AST received:', ast ? (ast.words ? ast.words.length + ' words' : 'no words field') : 'no ast');
+  const code = data.selectedText || data.code || '';
+  const lang = getLangFromPath(data.filePath || '', data.language);
+  console.log('[Popup] Phase 1 — code length:', code.length);
 
   // Layer 1: Code Header
   renderCodeHeader(data);
 
-  // Layer 4: Word Cards (names from AST immediately, hints later)
-  renderWords(ast ? ast.words || [] : []);
+  // Layer 4: Word Cards — regex quick scan as placeholder, AI fills later
+  const quickWords = quickScanWords(code, lang);
+  renderWords(quickWords);
 
   // Layer 5: Parent Structure
   renderParents(ast);
@@ -97,9 +100,9 @@ function renderPhase2(result) {
     document.getElementById('detail-skeleton').style.display = 'none';
   }
 
-  // Layer 4: Update word hints from AI
+  // Layer 4: Replace placeholder word cards with AI-enriched words
   if (result.words && result.words.length > 0) {
-    updateWordHints(result.words);
+    renderWords(result.words);
   }
 
   // Layer 5: Update parent explains from AI
@@ -197,18 +200,54 @@ function renderWords(words) {
   });
 }
 
-function updateWordHints(aiWords) {
-  const container = document.getElementById('word-list');
-  aiWords.forEach(aw => {
-    const card = container.querySelector(`.word-card[data-word-name="${escapeAttr(aw.name)}"]`);
-    if (card) {
-      const hint = card.querySelector('.word-hint');
-      if (hint && aw.hint) {
-        hint.textContent = aw.hint;
-        hint.classList.remove('loading');
-      }
-    }
-  });
+/**
+ * Regex quick-scan: extract function calls, method calls, and keywords
+ * from the first line of code. Used as instant placeholder before AI arrives.
+ */
+function quickScanWords(code, lang) {
+  if (!code) return [];
+  const line = code.split('\n')[0];
+  const words = [];
+  const seen = new Set();
+
+  function add(name, importance) {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    words.push({ name, hint: '', importance, language: lang });
+  }
+
+  if (lang === 'py') {
+    // Python keywords
+    ['def','class','import','from','return','yield','with','raise'].forEach(kw => {
+      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, kw === 'def' || kw === 'class' ? 'core' : 'helper');
+    });
+    // Function calls
+    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+      const name = m.replace(/\s*\($/, '') + '()';
+      if (!/^(def|class|if|for|while|with|return)$/.test(name.replace('()',''))) add(name, 'core');
+    });
+  } else if (lang === 'html') {
+    (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>', 'core'));
+  } else if (lang === 'css') {
+    (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
+  } else {
+    // JS/TS
+    ['await','async','const','let','var','return','import','export','new','try','catch'].forEach(kw => {
+      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, kw === 'return' || kw === 'import' ? 'core' : 'helper');
+    });
+    // Function calls: foo()
+    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+      const name = m.replace(/\s*\($/, '') + '()';
+      if (!/^(if|for|while|switch|catch|return)$/.test(name.replace('()',''))) add(name, 'core');
+    });
+    // Method calls: .then()
+    (line.match(/\.(\w+)\s*\(/g) || []).forEach(m => {
+      add(m.replace(/\s*\($/, '()'), 'aux');
+    });
+  }
+
+  console.log('[Popup] quickScanWords found', words.length, ':', words.map(w => w.name).join(', '));
+  return words.slice(0, 6);
 }
 
 function toggleWordCommand(btn) {

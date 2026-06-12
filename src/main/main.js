@@ -120,8 +120,7 @@ async function handleExplainRequest(codeData) {
     codeData.ast = {
       breadcrumb: codeData.filePath || '',
       tree: [{ title: '解析失败', desc: err.message, indent: 0, selected: true }],
-      apis: [],
-      words: []
+      apis: []
     };
   }
 

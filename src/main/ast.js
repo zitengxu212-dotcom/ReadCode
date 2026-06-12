@@ -171,32 +171,13 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   // Extract APIs: collect function calls within the selection node
   const apis = extractAPIs(node, source);
 
-  // Extract words: find a meaningful expression node (walk up from leaf)
-  let wordNode = node;
-  const exprTypes = new Set([
-    'call_expression', 'new_expression', 'await_expression',
-    'variable_declaration', 'expression_statement',
-    'assignment_expression', 'binary_expression',
-    'return_statement', 'if_statement', 'for_statement',
-    'member_expression', 'arrow_function',
-    'import_statement', 'import_from_statement',
-    'with_statement', 'raise_statement',
-    'declaration', 'rule_set', 'element', 'start_tag'
-  ]);
-  while (wordNode && wordNode.parent && !exprTypes.has(wordNode.type)) {
-    wordNode = wordNode.parent;
-  }
-  // If the expression sits inside await, expand to capture the await keyword
-  if (wordNode && wordNode.parent && wordNode.parent.type === 'await_expression') {
-    wordNode = wordNode.parent;
-  }
-  const words = extractWords(wordNode, source, lang);
+  // Note: Word extraction is now handled by AI (primary) + regex quick-scan in popup (placeholder).
+  // See docs/03-设计规范.md §4.7 for word card specification.
 
   return {
     breadcrumb: breadcrumb || path.basename(filePath),
     tree: chain,
-    apis: apis.slice(0, 5), // max 5 per spec
-    words: words
+    apis: apis.slice(0, 5) // max 5 per spec
   };
 }
 
@@ -308,237 +289,11 @@ function extractAPIs(node, source) {
 }
 
 /**
- * Extract code words (identifiers, keywords, method calls) from a selection node.
- * Used to power the "word cards" layer in the popup.
- *
- * @param {object} node   - tree-sitter node (the selection/leaf node)
- * @param {string} source - full source text
- * @param {string} language - normalized language name (js/ts/py/html/css/json)
- * @returns {Array<{name: string, hint: string, importance: 'core'|'helper'|'aux', language: string}>}
- */
-function extractWords(node, source, language) {
-  const words = [];
-  const seen = new Set();
-
-  console.log('[AST:words] Extracting from node type:', node.type, 'lang:', language,
-    'children:', node.children ? node.children.length : 0,
-    'namedChildren:', node.namedChildren ? node.namedChildren.length : 0);
-
-  // Importance classification heuristics
-  const coreKeywords = new Set([
-    'fetch', 'require', 'import', 'export', 'useState', 'useEffect',
-    'open', 'read', 'write', 'map', 'filter', 'reduce',
-    'def', 'class', 'return', 'yield', 'async', 'await',
-    'display', 'position', 'justify-content', 'align-items',
-    'querySelector', 'getElementById', 'addEventListener'
-  ]);
-
-  const helperKeywords = new Set([
-    '.then', '.catch', '.json', '.text', '.map', '.filter',
-    'try', 'catch', 'finally', 'throw',
-    'from', 'as', 'with', 'print',
-    'flex-direction', 'grid-template'
-  ]);
-
-  function addWord(name, importance) {
-    if (!name || seen.has(name)) return;
-    seen.add(name);
-    words.push({
-      name: name,
-      hint: '',
-      importance: importance,
-      language: language
-    });
-  }
-
-  function walk(n) {
-    // --- Call expressions ---
-    if (n.type === 'call_expression') {
-      const funcNode = n.childForFieldName?.('function');
-      if (funcNode) {
-        const name = funcNode.text;
-        // Determine importance
-        let imp = 'helper';
-        if (coreKeywords.has(name)) imp = 'core';
-        else if (helperKeywords.has(name)) imp = 'helper';
-        else if (name.startsWith('.')) imp = 'aux';
-        else imp = 'core'; // unknown function calls default to core
-        addWord(name, imp);
-      }
-    }
-
-    // --- New expressions ---
-    if (n.type === 'new_expression') {
-      const ctorNode = n.childForFieldName?.('constructor');
-      if (ctorNode) {
-        addWord('new ' + ctorNode.text, 'core');
-      }
-    }
-
-    // --- Member expressions (method chains like .then(), .json()) ---
-    if (n.type === 'member_expression') {
-      const propNode = n.childForFieldName?.('property');
-      if (propNode) {
-        const name = '.' + propNode.text + '()';
-        let imp = 'aux';
-        if (helperKeywords.has(name)) imp = 'helper';
-        addWord(name, imp);
-      }
-    }
-
-    // --- Await expression ---
-    if (n.type === 'await_expression') {
-      addWord('await', 'helper');
-    }
-
-    // --- Keywords (leaf nodes) ---
-    const kwMap = {
-      'return': 'core',
-      'import': 'core',
-      'export': 'core',
-      'async': 'helper',
-      'const': 'aux',
-      'let': 'aux',
-      'var': 'aux',
-      'try': 'helper',
-      'catch': 'helper',
-      'throw': 'helper',
-      'if': 'helper',
-      'else': 'aux',
-      'for': 'helper',
-      'while': 'helper',
-      'break': 'aux',
-      'continue': 'aux'
-    };
-    // For JS/TS: detect keyword tokens
-    if (n.type === 'return_statement') addWord('return', 'core');
-    if (n.type === 'import_statement') addWord('import', 'core');
-    if (n.type === 'export_statement') addWord('export', 'core');
-    if (n.type === 'try_statement') addWord('try', 'helper');
-    if (n.type === 'throw_statement') addWord('throw', 'helper');
-    if (n.type === 'if_statement') addWord('if', 'helper');
-    if (n.type === 'for_statement' || n.type === 'for_in_statement') addWord('for', 'helper');
-    if (n.type === 'while_statement') addWord('while', 'helper');
-
-    // --- Python keywords ---
-    if (n.type === 'import_statement' || n.type === 'import_from_statement') {
-      addWord('import', 'core');
-    }
-    if (n.type === 'with_statement') addWord('with', 'helper');
-    if (n.type === 'raise_statement') addWord('raise', 'helper');
-    if (n.type === 'pass_statement') addWord('pass', 'aux');
-
-    // --- CSS: property names ---
-    if (n.type === 'declaration') {
-      const propNode = n.childForFieldName?.('property');
-      if (propNode) {
-        const name = propNode.text;
-        let imp = 'helper';
-        if (coreKeywords.has(name)) imp = 'core';
-        addWord(name, imp);
-      }
-    }
-
-    // --- HTML: tag names ---
-    if (n.type === 'start_tag' || n.type === 'element') {
-      const nameNode = n.childForFieldName?.('name');
-      if (nameNode) {
-        addWord('<' + nameNode.text + '>', 'core');
-      }
-    }
-
-    // Recurse
-    if (n.children) {
-      for (const child of n.children) {
-        walk(child);
-      }
-    }
-  }
-
-  walk(node);
-
-  console.log('[AST:words] Tree-sitter found', words.length, 'words:', words.map(w => w.name));
-
-  // Fallback: if tree-sitter found nothing, use regex on source
-  if (words.length === 0 && source) {
-    console.log('[AST:words] Falling back to regex extraction');
-    const fallback = extractWordsRegex(source, language);
-    fallback.forEach(w => addWord(w.name, w.importance));
-  }
-
-  // Sort: core first, then helper, then aux
-  const order = { core: 0, helper: 1, aux: 2 };
-  words.sort((a, b) => order[a.importance] - order[b.importance]);
-
-  const result = words.slice(0, 8);
-  console.log('[AST:words] Final count:', result.length);
-  return result;
-}
-
-/**
- * Regex-based fallback word extractor.
- * Used when tree-sitter AST walk yields no results.
- */
-function extractWordsRegex(source, language) {
-  const words = [];
-  const seen = new Set();
-
-  function add(name, imp) {
-    if (!name || seen.has(name)) return;
-    seen.add(name);
-    words.push({ name, hint: '', importance: imp, language });
-  }
-
-  const firstLine = source.split('\n')[0];
-
-  if (language === 'python') {
-    const kwMap = { def: 'core', class: 'core', import: 'core', from: 'helper',
-      return: 'core', yield: 'core', with: 'helper', raise: 'helper', pass: 'aux' };
-    for (const [kw, imp] of Object.entries(kwMap)) {
-      if (firstLine.match(new RegExp('\\b' + kw + '\\b'))) add(kw, imp);
-    }
-    const calls = firstLine.match(/\b(\w+)\s*\(/g);
-    if (calls) calls.forEach(c => { const n = c.replace(/\s*\($/, '') + '()'; if (!['def','class','if','for','while','with','return','import','from'].includes(c.replace(/\s*\($/, ''))) add(n, 'core'); });
-  } else if (['html'].includes(language)) {
-    const tags = firstLine.match(/<\/?(\w+)/g);
-    if (tags) tags.forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>', 'core'));
-  } else if (['css'].includes(language)) {
-    const props = firstLine.match(/([\w-]+)\s*:/g);
-    if (props) props.forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
-  } else {
-    // JS/TS/JSON
-    const jsKw = { await: 'helper', async: 'helper', const: 'aux', let: 'aux', var: 'aux',
-      return: 'core', import: 'core', export: 'core', try: 'helper', catch: 'helper',
-      throw: 'helper', if: 'helper', for: 'helper', while: 'helper' };
-    for (const [kw, imp] of Object.entries(jsKw)) {
-      if (firstLine.match(new RegExp('\\b' + kw + '\\b'))) add(kw, imp);
-    }
-    // Function calls: identifier(
-    const calls = firstLine.match(/\b(\w+)\s*\(/g);
-    if (calls) calls.forEach(c => {
-      const n = c.replace(/\s*\($/, '') + '()';
-      if (!['if','for','while','switch','catch','function'].includes(c.replace(/\s*\($/, ''))) add(n, 'core');
-    });
-    // Method calls: .method()
-    const methods = firstLine.match(/\.(\w+)\s*\(/g);
-    if (methods) methods.forEach(m => { const n = m.replace(/\s*\($/, '()'); add(n, 'aux'); });
-    // new keyword
-    if (firstLine.match(/\bnew\s+(\w+)/)) {
-      const m = firstLine.match(/\bnew\s+(\w+)/);
-      if (m) add('new ' + m[1] + '()', 'core');
-    }
-  }
-
-  console.log('[AST:words] Regex fallback found', words.length, 'words');
-  return words;
-}
-
-/**
  * Parse a code string (no file) for the translate panel.
  *
  * @param {string} source   - code text
  * @param {string} language - VSCode language ID
- * @returns {{ breadcrumb: string, tree: Array, apis: Array, words: Array }}
+ * @returns {{ breadcrumb: string, tree: Array, apis: Array }}
  */
 async function analyzeCodeString(source, language) {
   await initParser();
@@ -549,8 +304,7 @@ async function analyzeCodeString(source, language) {
     return {
       breadcrumb: '(粘贴代码)',
       tree: [{ type: 'selection', name: '代码片段', desc: `语言: ${language}`, indent: 0, selected: true }],
-      apis: [],
-      words: []
+      apis: []
     };
   }
 
@@ -585,16 +339,14 @@ async function analyzeCodeString(source, language) {
     selected: true
   });
 
-  // Extract APIs and words from the whole tree
+  // Extract APIs from the whole tree
   const apis = extractAPIs(root, source);
-  const words = extractWords(root, source, lang);
 
   return {
     breadcrumb: '(粘贴模式)',
     tree: chain,
-    apis: apis.slice(0, 5),
-    words: words
+    apis: apis.slice(0, 5)
   };
 }
 
-module.exports = { initParser, analyzeSelection, analyzeCodeString, extractWords };
+module.exports = { initParser, analyzeSelection, analyzeCodeString };
