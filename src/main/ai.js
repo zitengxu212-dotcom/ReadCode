@@ -185,9 +185,21 @@ function quickScanWordNames(code, language) {
     ].forEach(kw => {
       if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
-    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
-      const n = m.replace(/\s*\($/, '') + '()';
-      if (!/^(def|class|if|for|while|with|return)$/.test(n.replace('()',''))) add(n);
+    // Standard built-in function calls only
+    const pyStdFns = [
+      'print','len','range','type','int','str','list','dict','set','tuple','bool',
+      'open','input','enumerate','zip','map','filter','sorted','reversed',
+      'sum','min','max','abs','round','isinstance','hasattr','getattr','setattr',
+      'super','iter','next','any','all','ord','chr','bin','hex','oct','pow','divmod',
+      'format','id','dir','vars','help','repr','callable','issubclass',
+      '.append','.extend','.insert','.remove','.pop','.clear','.index','.count','.sort','.reverse','.copy',
+      '.keys','.values','.items','.get','.update','.setdefault',
+      '.split','.join','.replace','.strip','.lower','.upper','.startswith','.endswith','.find',
+      '.read','.write','.readlines','.writelines'
+    ];
+    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+      const n = m.replace(/\s*\($/, '').replace(/^\./, '');
+      if (pyStdFns.includes(n)) add(n + '()');
     });
   } else if (language && (language.toLowerCase().includes('html'))) {
     const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
@@ -209,11 +221,25 @@ function quickScanWordNames(code, language) {
     ].forEach(kw => {
       if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
-    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
-      const n = m.replace(/\s*\($/, '') + '()';
-      if (!/^(if|for|while|switch|catch|return)$/.test(n.replace('()',''))) add(n);
+    // Standard built-in function/method calls only
+    const stdFns = [
+      'fetch','querySelector','querySelectorAll','getElementById','addEventListener','removeEventListener',
+      'setTimeout','setInterval','clearTimeout','clearInterval',
+      'JSON.parse','JSON.stringify','console.log','console.error','console.warn',
+      'require','module.exports',
+      'map','filter','reduce','forEach','find','some','every','includes','indexOf',
+      'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat','flat','flatMap',
+      'split','replace','replaceAll','trim','toUpperCase','toLowerCase','startsWith','endsWith',
+      'Object.keys','Object.values','Object.entries','Object.assign',
+      'Promise.resolve','Promise.all',
+      'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min',
+      'parseInt','parseFloat','isNaN',
+      'test','exec'
+    ];
+    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+      const n = m.replace(/\s*\($/, '').replace(/^\./, '');
+      if (stdFns.includes(n)) add(n + '()');
     });
-    (code.match(/\.(\w+)\s*\(/g) || []).forEach(m => add(m.replace(/\s*\($/, '()')));
   }
 
   console.log('[AI:prompt] Quick-scanned words:', words.join(', ') || '(none)');

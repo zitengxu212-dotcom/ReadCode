@@ -329,10 +329,21 @@ function quickScanWords(code, lang) {
     pyCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
     pyHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
     pyAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
-    // Function calls
-    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
-      const name = m.replace(/\s*\($/, '') + '()';
-      if (!/^(def|class|if|for|while|with|return)$/.test(name.replace('()',''))) add(name, 'core');
+    // Standard built-in function calls (whitelist only)
+    const pyStdFns = [
+      'print','len','range','type','int','str','list','dict','set','tuple','bool',
+      'open','input','enumerate','zip','map','filter','sorted','reversed',
+      'sum','min','max','abs','round','isinstance','hasattr','getattr','setattr',
+      'super','iter','next','any','all','ord','chr','bin','hex','oct','pow','divmod',
+      'format','id','dir','vars','help','repr','callable','issubclass',
+      '.append','.extend','.insert','.remove','.pop','.clear','.index','.count','.sort','.reverse','.copy',
+      '.keys','.values','.items','.get','.update','.setdefault',
+      '.split','.join','.replace','.strip','.lower','.upper','.startswith','.endswith','.find',
+      '.read','.write','.readlines','.writelines'
+    ];
+    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+      const name = m.replace(/\s*\($/, '').replace(/^\./, '');
+      if (pyStdFns.includes(name)) add(name + '()', 'core');
     });
   } else if (lang === 'html') {
     // Standard tag names (HTML spec)
@@ -349,21 +360,50 @@ function quickScanWords(code, lang) {
   } else if (lang === 'css') {
     (code.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
   } else {
-    // JS/TS — ECMAScript spec keywords (complete, not ad-hoc)
+    // JS/TS — ECMAScript spec keywords (complete)
     const jsCore = ['function','class','return','import','export','new','yield','throw'];
     const jsHelper = ['if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void'];
     const jsAux = ['const','let','var','break','continue','static','get','set','true','false','null','undefined'];
     jsCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
     jsHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
     jsAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
-    // Function calls: foo()
-    (code.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
-      const name = m.replace(/\s*\($/, '') + '()';
-      if (!/^(if|for|while|switch|catch|return)$/.test(name.replace('()',''))) add(name, 'core');
-    });
-    // Method calls: .then()
-    (code.match(/\.(\w+)\s*\(/g) || []).forEach(m => {
-      add(m.replace(/\s*\($/, '()'), 'aux');
+
+    // Standard built-in function calls (whitelist only — no project-specific names)
+    const stdFns = [
+      // Web / Node API
+      'fetch','querySelector','querySelectorAll','getElementById','getElementsByClassName',
+      'addEventListener','removeEventListener','dispatchEvent',
+      'setTimeout','setInterval','clearTimeout','clearInterval',
+      'console.log','console.error','console.warn','console.table',
+      'JSON.parse','JSON.stringify','JSON.parse',
+      'localStorage.getItem','localStorage.setItem','localStorage.removeItem',
+      'require','module.exports',
+      // Array
+      'map','filter','reduce','forEach','find','some','every','includes','indexOf',
+      'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat',
+      'flat','flatMap','findIndex','findLast',
+      // String
+      'split','replace','replaceAll','match','matchAll','trim','toUpperCase','toLowerCase',
+      'startsWith','endsWith','padStart','padEnd','substring','charAt','charCodeAt',
+      // Object
+      'Object.keys','Object.values','Object.entries','Object.assign','Object.create',
+      // Promise
+      'Promise.resolve','Promise.reject','Promise.all','Promise.race',
+      // Math
+      'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min','Math.abs',
+      // Global
+      'parseInt','parseFloat','isNaN','isFinite','Number','String','Boolean','Array','Object',
+      // RegExp
+      'test','exec',
+      // DOM
+      'classList.add','classList.remove','classList.toggle','classList.contains',
+      'dataset','getAttribute','setAttribute','removeAttribute',
+      'appendChild','removeChild','insertBefore','createElement','createTextNode',
+      'textContent','innerHTML','innerText'
+    ];
+    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+      const name = m.replace(/\s*\($/, '').replace(/^\./, '');
+      if (stdFns.includes(name)) add(name + '()', 'core');
     });
   }
 
