@@ -2,7 +2,7 @@ const electron = require('electron');
 const { app, BrowserWindow, ipcMain } = electron;
 const path = require('path');
 const { startServer, stopServer } = require('../server/server');
-const { analyzeSelection } = require('./ast');
+const { analyzeSelection, analyzeCodeString } = require('./ast');
 const { explainCode } = require('./ai');
 
 let knowledgeWindow = null;
@@ -14,10 +14,10 @@ const HTTP_PORT = 9527;
 
 function createKnowledgeWindow() {
   knowledgeWindow = new BrowserWindow({
-    width: 640,
-    height: 480,
-    minWidth: 480,
-    minHeight: 360,
+    width: 720,
+    height: 560,
+    minWidth: 580,
+    minHeight: 420,
     title: 'ReadCode',
     backgroundColor: '#F5F5F5',
     autoHideMenuBar: true,
@@ -38,10 +38,10 @@ function createPopupWindow(x, y, codeData) {
   }
 
   popupWindow = new BrowserWindow({
-    width: 380,
-    height: 480,
-    minWidth: 300,
-    minHeight: 200,
+    width: 420,
+    height: 520,
+    minWidth: 340,
+    minHeight: 280,
     maxWidth: 600,
     maxHeight: 800,
     x: x,
@@ -139,6 +139,18 @@ async function handleExplainRequest(codeData) {
     }
   });
 }
+
+// IPC: Translate code (paste mode in main window)
+ipcMain.handle('translate-code', async (event, { code, language }) => {
+  try {
+    const astData = await analyzeCodeString(code, language || 'javascript');
+    const aiResult = await explainCode({ code, selectedText: code, language, filePath: null, ast: astData });
+    return { ast: astData, ai: aiResult || { disabled: true } };
+  } catch (err) {
+    console.log('[Translate] Error:', err.message);
+    return { error: err.message };
+  }
+});
 
 // App lifecycle
 app.whenReady().then(() => {

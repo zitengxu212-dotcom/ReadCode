@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('readcode', {
   },
   onAIResult: (callback) => {
     ipcRenderer.on('ai-result', (event, data) => callback(data));
-  }
+  },
+  translateCode: (code, language) => ipcRenderer.invoke('translate-code', { code, language })
 });
