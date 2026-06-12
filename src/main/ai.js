@@ -237,7 +237,7 @@ function quickScanWordNames(code, language) {
       '.toISOString','.toLocaleString','.toLocaleDateString','.getTime','.getFullYear','.getMonth','.getDate',
       'Promise.resolve','Promise.all',
       'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min',
-      'parseInt','parseFloat','isNaN','Number',
+      'parseInt','parseFloat','isNaN','Number','Date',
       'test','exec'
     ];
     (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {

@@ -399,7 +399,7 @@ function quickScanWords(code, lang) {
       // Math
       'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min','Math.abs',
       // Global
-      'parseInt','parseFloat','isNaN','isFinite','Number','String','Boolean','Array','Object',
+      'parseInt','parseFloat','isNaN','isFinite','Number','String','Boolean','Array','Object','Date',
       // RegExp
       'test','exec',
       // DOM
