@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主窗口 Demo · ReadCode</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI Variable', 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #E8ECF1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* ── App Window ───────────────────────────────── */
+  .app-window {
+    width: 720px; max-width: 100%; height: 560px;
+    display: flex;
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+    overflow: hidden;
+  }
+
+  /* ── Left Sidebar ─────────────────────────────── */
+  .sidebar {
+    width: 48px; flex-shrink: 0;
+    background: #F8F8F8;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding-top: 16px; gap: 4px;
+  }
+  .sidebar-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    color: #9B9B9B;
+    cursor: pointer; user-select: none;
+    transition: color 0.15s, background 0.15s;
+    background: none; border: none; padding: 0;
+    position: relative;
+  }
+  .sidebar-btn:hover { color: #6B6B6B; background: rgba(0,0,0,0.04); }
+  .sidebar-btn.active { color: #2563EB; background: rgba(37,99,235,0.06); }
+  .sidebar-btn.active::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 3px; background: #2563EB; border-radius: 0 2px 2px 0;
+  }
+  .sidebar-btn .lucide-icon { width: 18px; height: 18px; stroke-width: 1.5; }
+
+  /* ── Content ──────────────────────────────────── */
+  .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  .panel { display: none; flex-direction: column; flex: 1; overflow: hidden; position: relative; }
+  .panel.active { display: flex; }
+
+  /* ── Scrollbar ────────────────────────────────── */
+  .scroll-area {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    padding: 20px;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 2px; }
+
+  /* ── Common ───────────────────────────────────── */
+  .lang-tag {
+    display: inline-flex; align-items: center;
+    height: 18px; padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .lang-tag.js  { background: rgba(247,223,30,0.15); color: #BBA514; }
+  .lang-tag.py  { background: rgba(55,118,171,0.15); color: #295A83; }
+  .lang-tag.html{ background: rgba(227,79,38,0.15);  color: #B33D1C; }
+  .lang-tag.css { background: rgba(21,114,182,0.15); color: #0F5690; }
+  .lang-tag.json{ background: rgba(107,107,107,0.15);color: #4B4B4B; }
+
+  /* Icon sizing */
+  .lucide-icon { width: 16px; height: 16px; stroke-width: 1.2; }
+  .content .lucide-icon { stroke: #2563EB; }
+  .sidebar .lucide-icon { stroke: currentColor; }
+
+  /* L2 content sub-title (§4.8) */
+  .content-subtitle {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; color: #2563EB;
+    margin-top: 12px; margin-bottom: 4px;
+  }
+  .content-subtitle .lucide-icon { width: 12px; height: 12px; stroke-width: 1.5; }
+  .section-text { font-size: 12px; color: #6B6B6B; line-height: 1.55; }
+
+  /* ── Stats ────────────────────────────────────── */
+  .stats-title {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; color: #6B6B6B;
+    margin-bottom: 10px;
+  }
+  .stats-title .lucide-icon { width: 14px; height: 14px; stroke-width: 1.5; stroke: #6B6B6B; }
+  .stat-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px; padding: 3px 0; border-radius: 4px;
+    cursor: pointer;
+  }
+  .stat-row:hover { background: rgba(0,0,0,0.02); }
+  .stat-rank { width: 16px; font-size: 11px; font-weight: 600; color: #9B9B9B; text-align: right; flex-shrink: 0; }
+  .stat-rank.top { color: #2563EB; }
+  .stat-name {
+    width: 110px; flex-shrink: 0;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px; color: #1A1A1A;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .stat-bar-wrap { flex: 1; height: 5px; background: #F0F0F0; border-radius: 3px; overflow: hidden; min-width: 0; }
+  .stat-bar-fill { height: 100%; background: #2563EB; border-radius: 3px; }
+  .stat-count { width: 22px; font-size: 10px; color: #9B9B9B; text-align: right; flex-shrink: 0; }
+
+  /* ── Search + Filter ──────────────────────────── */
+  .search-bar { margin-bottom: 12px; }
+  .search-input {
+    width: 100%; height: 30px;
+    padding: 0 10px;
+    font-size: 12px; font-family: inherit; color: #1A1A1A;
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.08); border-radius: 8px;
+    outline: none;
+  }
+  .search-input:focus { border-color: rgba(37,99,235,0.25); }
+  .search-input::placeholder { color: #C0C0C0; }
+  .lang-filters { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .lang-filter {
+    height: 18px; padding: 0 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+    cursor: pointer; user-select: none;
+    background: none; border: none;
+    opacity: 0.4; transition: opacity 0.15s;
+  }
+  .lang-filter:hover { opacity: 0.7; }
+  .lang-filter.active { opacity: 1; }
+  .lang-filter.js  { background: rgba(247,223,30,0.20);  color: #BBA514; }
+  .lang-filter.py  { background: rgba(55,118,171,0.20);  color: #295A83; }
+  .lang-filter.html{ background: rgba(227,79,38,0.20);   color: #B33D1C; }
+  .lang-filter.css { background: rgba(21,114,182,0.20);  color: #0F5690; }
+  .lang-filter.json{ background: rgba(107,107,107,0.20); color: #4B4B4B; }
+
+  /* ── Card List ────────────────────────────────── */
+  .card-list { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ── Collection Card (favorites list) ─────────── */
+  .fav-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.06); border-radius: 10px;
+    padding: 10px 14px; cursor: pointer;
+    transition: border-color 0.15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .fav-card:hover { border-color: rgba(37,99,235,0.15); }
+  .card-lang-tag { display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 999px; font-size: 9px; font-weight: 600; flex-shrink: 0; }
+  .card-lang-tag.js  { background: rgba(247,223,30,0.15); color: #BBA514; }
+  .card-lang-tag.py  { background: rgba(55,118,171,0.15); color: #295A83; }
+  .card-lang-tag.html{ background: rgba(227,79,38,0.15);  color: #B33D1C; }
+  .card-lang-tag.css { background: rgba(21,114,182,0.15); color: #0F5690; }
+  .card-lang-tag.json{ background: rgba(107,107,107,0.15);color: #4B4B4B; }
+  .fav-title {
+    flex: 1; font-size: 12px; font-weight: 600; color: #1A1A1A;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  }
+  .fav-meta { font-size: 10px; color: #C0C0C0; flex-shrink: 0; }
+
+  /* ── History Item ─────────────────────────────── */
+  .hist-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    transition: background 0.1s; border: 1px solid transparent;
+  }
+  .hist-item:hover { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.04); }
+  .hist-item.expanded {
+    background: rgba(37,99,235,0.02);
+    border-color: rgba(37,99,235,0.10);
+    flex-wrap: wrap;
+    cursor: default;
+  }
+  .hist-header {
+    display: flex; align-items: center; gap: 8px; flex: 1;
+    min-width: 0; cursor: pointer;
+  }
+  .hist-text {
+    flex: 1;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px; color: #1A1A1A;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .hist-time { font-size: 10px; color: #C0C0C0; flex-shrink: 0; }
+  .hist-body {
+    display: none; width: 100%;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid #F0F0F0;
+  }
+  .hist-item.expanded .hist-body { display: block; }
+
+  /* ── Full Detail View ─────────────────────────── */
+  .detail-view {
+    display: none; flex-direction: column; flex: 1; overflow: hidden;
+  }
+  .detail-view.active { display: flex; }
+  .detail-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 20px 10px;
+    flex-shrink: 0;
+  }
+  .detail-back {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; color: #6B6B6B; cursor: pointer;
+    background: none; border: none; padding: 0;
+    flex-shrink: 0;
+  }
+  .detail-back:hover { color: #1A1A1A; background: rgba(0,0,0,0.04); }
+  .detail-header .lang-tag { margin-left: auto; }
+  .detail-scroll {
+    flex: 1; overflow-y: auto; padding: 0 20px 20px;
+  }
+  .detail-scroll::-webkit-scrollbar { width: 4px; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 2px; }
+
+  /* detail content mimics popup card */
+  .detail-code {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px; color: #1A1A1A;
+    margin-bottom: 16px; word-break: break-all;
+  }
+  .detail-section { margin-bottom: 16px; }
+
+  /* ── Word Cards in detail ─────────────────────── */
+  .word-card-sm {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #FFFFFF;
+    border: 1px solid rgba(37,99,235,0.12); border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 4px;
+  }
+  .word-name-sm {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px; margin-bottom: 1px;
+  }
+  .word-name-sm.core { font-weight: 600; color: #1A1A1A; }
+  .word-name-sm.aux  { font-weight: 400; color: #9B9B9B; }
+  .word-hint-sm { font-size: 10px; color: #9B9B9B; }
+
+  /* parent tree */
+  .detail-tree { padding-left: 0; list-style: none; }
+  .dt-node { display: flex; align-items: flex-start; gap: 6px; padding-bottom: 8px; position: relative; }
+  .dt-node:last-child { padding-bottom: 0; }
+  .dt-dot { flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; margin-top: 5px; background: #C0C0C0; }
+  .dt-dot.act { width: 7px; height: 7px; background: #2563EB; margin-top: 4px; }
+  .dt-line { position: absolute; left: 2px; top: 12px; bottom: 0; width: 1px; background: #E0E0E0; }
+  .dt-node:last-child .dt-line { display: none; }
+  .dt-name { font-size: 12px; font-weight: 600; color: #1A1A1A; }
+  .dt-desc { font-size: 10px; color: #6B6B6B; margin-top: 1px; }
+  .dt-hl { margin-top: 4px; padding: 6px 8px; background: rgba(37,99,235,0.04); border-radius: 6px; }
+  .dt-hl-code { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A1A1A; }
+  .dt-hl-path { font-size: 10px; color: #9B9B9B; margin-top: 1px; }
+
+  /* ── Command Card (list) ──────────────────────── */
+  .cmd-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.06); border-radius: 10px;
+    padding: 10px 14px; cursor: pointer;
+    transition: border-color 0.15s;
+    margin-bottom: 6px;
+  }
+  .cmd-card:hover { border-color: rgba(37,99,235,0.15); }
+  .cmd-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cmd-info { flex: 1; min-width: 0; }
+  .cmd-name {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 13px; font-weight: 600; color: #2563EB;
+    margin-bottom: 2px;
+  }
+  .cmd-hint { font-size: 11px; color: #6B6B6B; }
+  .cmd-meta { font-size: 10px; color: #C0C0C0; margin-top: 2px; }
+  .cmd-delete {
+    flex-shrink: 0; width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; color: #C0C0C0; cursor: pointer;
+    background: none; border: none; padding: 0; margin-left: 8px;
+    opacity: 0; transition: color 0.15s, opacity 0.15s;
+  }
+  .cmd-card:hover .cmd-delete { opacity: 1; }
+  .cmd-delete:hover { color: #E34F26; }
+  .cmd-delete .lucide-icon { stroke: currentColor !important; }
+
+  /* ── Command Detail ────────────────────────────── */
+  .cmd-detail-word {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 16px; font-weight: 700; color: #2563EB;
+    margin-bottom: 16px;
+  }
+  .cmd-detail-block { margin-bottom: 14px; }
+  /* cmd-detail-label merged into .content-subtitle */
+  .cmd-detail-text { font-size: 13px; color: #6B6B6B; line-height: 1.6; }
+  .cmd-detail-template {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px; color: #2563EB;
+    background: rgba(37,99,235,0.04); padding: 10px 12px;
+    border-radius: 8px; line-height: 1.5;
+  }
+  .cmd-detail-example {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px; color: #6B6B6B;
+    background: #F8F9FA; padding: 10px 12px; border-radius: 8px;
+    line-height: 1.5; word-break: break-all;
+  }
+  .cmd-detail-related {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .cmd-related-tag {
+    display: inline-flex; align-items: center;
+    height: 20px; padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10px; font-weight: 600;
+    background: rgba(37,99,235,0.06); color: #2563EB;
+    cursor: pointer;
+  }
+
+  /* ── Stats Panel ──────────────────────────────── */
+  .stat-card {
+    background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .stat-value { font-size: 22px; font-weight: 700; color: #2563EB; font-family: 'JetBrains Mono', monospace; }
+  .stat-label { font-size: 10px; color: #9B9B9B; margin-top: 3px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .lang-bar { margin-top: 12px; }
+  .lang-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .lang-bar-label { font-size: 10px; color: #6B6B6B; width: 26px; flex-shrink: 0; text-align: right; }
+  .lang-bar-track { flex: 1; height: 4px; background: #F0F0F0; border-radius: 2px; overflow: hidden; }
+  .lang-bar-fill { height: 100%; border-radius: 2px; }
+  .lang-bar-fill.js  { background: #BBA514; }
+  .lang-bar-fill.py  { background: #295A83; }
+  .lang-bar-fill.html{ background: #B33D1C; }
+  .lang-bar-fill.css { background: #0F5690; }
+  .lang-bar-fill.json{ background: #4B4B4B; }
+
+  /* ── Settings ─────────────────────────────────── */
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 11px; font-weight: 600; color: #6B6B6B; margin-bottom: 3px; display: block; }
+  .form-input, .form-select {
+    width: 100%; height: 30px; padding: 0 10px;
+    font-size: 12px; font-family: inherit; color: #1A1A1A;
+    background: #FFFFFF; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: rgba(37,99,235,0.25); }
+  .form-select {
+    appearance: none; cursor: pointer; padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .form-hint { font-size: 10px; color: #C0C0C0; margin-top: 2px; }
+  .btn-primary {
+    width: 100%; height: 32px;
+    background: #2563EB; color: #FFFFFF;
+    border: none; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary:hover { background: #1D4ED8; }
+
+  /* ── Translate Panel ──────────────────────────── */
+  .translate-empty {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 20px;
+  }
+  .translate-logo {
+    color: #9B9B9B;
+    margin-bottom: 12px;
+  }
+  .translate-logo .lucide-icon {
+    width: 36px; height: 36px;
+    stroke-width: 1;
+    stroke: #C0C0C0;
+  }
+  .translate-title {
+    font-size: 15px; font-weight: 600;
+    color: #9B9B9B;
+    margin-bottom: 24px;
+  }
+  .translate-input-row {
+    display: flex; gap: 6px;
+    width: 100%; max-width: 400px;
+  }
+  .translate-lang-select {
+    height: 34px; width: 70px; flex-shrink: 0;
+    padding: 0 6px;
+    font-size: 11px; font-family: inherit; font-weight: 600;
+    color: #1A1A1A;
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.10); border-radius: 8px;
+    outline: none; cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 6px center;
+  }
+  .translate-input {
+    flex: 1; height: 34px;
+    padding: 0 10px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px; color: #1A1A1A;
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.10); border-radius: 8px;
+    outline: none;
+    min-width: 0;
+  }
+  .translate-input:focus { border-color: rgba(37,99,235,0.25); }
+  .translate-input::placeholder { color: #C0C0C0; font-family: inherit; }
+  .translate-btn {
+    height: 34px; padding: 0 14px;
+    background: #2563EB; color: #FFFFFF;
+    border: none; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .translate-btn:hover { background: #1D4ED8; }
+
+  /* Translate result state */
+  .translate-result {
+    display: none; flex-direction: column; flex: 1; overflow: hidden;
+  }
+  .translate-result.active { display: flex; }
+  .translate-topbar {
+    display: flex; gap: 6px;
+    padding: 14px 20px 10px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #F0F0F0;
+  }
+  .translate-topbar .translate-lang-select { height: 30px; width: 64px; }
+  .translate-topbar .translate-input { height: 30px; flex: 1; }
+  .translate-topbar .translate-btn { height: 30px; }
+  .translate-result-scroll {
+    flex: 1; overflow-y: auto; padding: 16px 20px;
+  }
+  .translate-result-scroll::-webkit-scrollbar { width: 4px; }
+  .translate-result-scroll::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 2px; }
+
+  /* ── Demo note ─────────────────────────────────── */
+  .demo-note { margin-top: 16px; text-align: center; font-size: 11px; color: #9B9B9B; }
+</style>
+</head>
+<body>
+
+<div style="display: flex; flex-direction: column; align-items: center;">
+
+<div class="app-window">
+  <!-- ═══ Left Sidebar ═══ -->
+  <nav class="sidebar">
+    <button class="sidebar-btn active" data-panel="translate" title="代码翻译"><i data-lucide="languages" class="lucide-icon"></i></button>
+    <button class="sidebar-btn" data-panel="favorites" title="收藏"><i data-lucide="star" class="lucide-icon"></i></button>
+    <button class="sidebar-btn" data-panel="history" title="最近查看"><i data-lucide="clock" class="lucide-icon"></i></button>
+    <button class="sidebar-btn" data-panel="commands" title="命令库"><i data-lucide="package" class="lucide-icon"></i></button>
+  </nav>
+
+  <!-- ═══ Content ═══ -->
+  <div class="content">
+
+    <!-- Panel: Translate -->
+    <div class="panel active" id="panel-translate">
+      <!-- Empty state -->
+      <div class="translate-empty" id="tr-empty">
+        <div class="translate-logo"><i data-lucide="languages"></i></div>
+        <div class="translate-title">代码翻译</div>
+        <div class="translate-input-row">
+          <select class="translate-lang-select" id="tr-lang">
+            <option value="js">JS</option>
+            <option value="ts">TS</option>
+            <option value="py">PY</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="json">JSON</option>
+          </select>
+          <input class="translate-input" type="text" placeholder="粘贴代码…" id="tr-input">
+          <button class="translate-btn" id="tr-btn">翻译</button>
+        </div>
+      </div>
+
+      <!-- Result state -->
+      <div class="translate-result" id="tr-result">
+        <div class="translate-topbar">
+          <select class="translate-lang-select" id="tr-lang2">
+            <option value="js">JS</option>
+            <option value="ts">TS</option>
+            <option value="py">PY</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="json">JSON</option>
+          </select>
+          <input class="translate-input" type="text" id="tr-input2">
+          <button class="translate-btn" id="tr-btn2">翻译</button>
+        </div>
+        <div class="translate-result-scroll" id="tr-content">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel: Favorites -->
+    <div class="panel" id="panel-favorites">
+      <!-- List view -->
+      <div class="scroll-area" id="fav-list">
+        <div style="margin-bottom:16px;">
+          <div class="stats-title"><i data-lucide="flame"></i>高频统计</div>
+          <div class="stat-row" data-word="fetch()">
+            <span class="stat-rank top">1</span><span class="stat-name">fetch()</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:100%"></div></div>
+            <span class="stat-count">12</span>
+          </div>
+          <div class="stat-row" data-word="await">
+            <span class="stat-rank top">2</span><span class="stat-name">await</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:83%"></div></div>
+            <span class="stat-count">10</span>
+          </div>
+          <div class="stat-row" data-word="useState()">
+            <span class="stat-rank top">3</span><span class="stat-name">useState()</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:67%"></div></div>
+            <span class="stat-count">8</span>
+          </div>
+          <div class="stat-row" data-word=".map()">
+            <span class="stat-rank">4</span><span class="stat-name">.map()</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:50%"></div></div>
+            <span class="stat-count">6</span>
+          </div>
+          <div class="stat-row" data-word="try/catch">
+            <span class="stat-rank">5</span><span class="stat-name">try/catch</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:42%"></div></div>
+            <span class="stat-count">5</span>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="搜索收藏…" id="favSearch">
+          <div class="lang-filters">
+            <button class="lang-filter active" data-lang="all">全部</button>
+            <button class="lang-filter js" data-lang="js">JS</button>
+            <button class="lang-filter py" data-lang="py">PY</button>
+            <button class="lang-filter html" data-lang="html">HTML</button>
+            <button class="lang-filter css" data-lang="css">CSS</button>
+            <button class="lang-filter json" data-lang="json">JSON</button>
+          </div>
+        </div>
+        <div class="card-list" id="favCardList">
+          <div class="fav-card" data-id="0" data-lang="js">
+            <span class="card-lang-tag js">JS</span>
+            <span class="fav-title">const user = await fetch('/api/users').t...</span>
+            <span class="fav-meta">src/api/user.ts · 06-11</span>
+          </div>
+          <div class="fav-card" data-id="1" data-lang="py">
+            <span class="card-lang-tag py">PY</span>
+            <span class="fav-title">with open('data.json', 'r') as f: data =...</span>
+            <span class="fav-meta">src/io/reader.py · 06-10</span>
+          </div>
+          <div class="fav-card" data-id="2" data-lang="html">
+            <span class="card-lang-tag html">HTML</span>
+            <span class="fav-title">&lt;section id="main" class="container"&gt;...</span>
+            <span class="fav-meta">index.html · 06-09</span>
+          </div>
+          <div class="fav-card" data-id="3" data-lang="css">
+            <span class="card-lang-tag css">CSS</span>
+            <span class="fav-title">.container { display: flex; justify-con...</span>
+            <span class="fav-meta">style.css · 06-08</span>
+          </div>
+          <div class="fav-card" data-id="4" data-lang="js">
+            <span class="card-lang-tag js">JS</span>
+            <span class="fav-title">const doubled = nums.map(n => n * 2)...</span>
+            <span class="fav-meta">src/utils/transform.js · 06-07</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail view (hidden initially) -->
+      <div class="detail-view" id="fav-detail">
+        <div class="detail-header">
+          <button class="detail-back" id="fav-back" title="返回"><i data-lucide="arrow-left"></i></button>
+          <span class="lang-tag js" id="detail-lang">JS</span>
+        </div>
+        <div class="detail-scroll" id="detail-content">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel: History -->
+    <div class="panel" id="panel-history">
+      <div class="scroll-area">
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="搜索历史…">
+          <div class="lang-filters">
+            <button class="lang-filter active" data-lang="all">全部</button>
+            <button class="lang-filter js" data-lang="js">JS</button>
+            <button class="lang-filter py" data-lang="py">PY</button>
+            <button class="lang-filter html" data-lang="html">HTML</button>
+            <button class="lang-filter css" data-lang="css">CSS</button>
+            <button class="lang-filter json" data-lang="json">JSON</button>
+          </div>
+        </div>
+        <div class="card-list">
+          <!-- history item 1 -->
+          <div class="hist-item">
+            <div class="hist-header">
+              <span class="lang-tag js">JS</span>
+              <span class="hist-text">const user = await fetch('/api/user').then(r => r.json())</span>
+              <span class="hist-time">14:32</span>
+            </div>
+            <div class="hist-body">
+              <div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>
+              <div class="section-text" style="margin-bottom:10px;">异步请求用户数据，拿到响应后解析成 JSON 对象并存入变量。</div>
+              <div class="content-subtitle"><i data-lucide="search"></i>详解</div>
+              <div class="section-text">使用 fetch 发起 GET 请求，await 等待响应，.then() 链式处理完成后解析为 JSON。</div>
+            </div>
+          </div>
+          <!-- history item 2 -->
+          <div class="hist-item">
+            <div class="hist-header">
+              <span class="lang-tag py">PY</span>
+              <span class="hist-text">with open('data.json', 'r') as f: data = json.load(f)</span>
+              <span class="hist-time">14:18</span>
+            </div>
+            <div class="hist-body">
+              <div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>
+              <div class="section-text" style="margin-bottom:10px;">使用上下文管理器安全打开 JSON 文件并解析内容。</div>
+              <div class="content-subtitle"><i data-lucide="search"></i>详解</div>
+              <div class="section-text">with open() 自动管理文件关闭，json.load() 将文件内容解析为 Python 字典。</div>
+            </div>
+          </div>
+          <!-- history item 3 -->
+          <div class="hist-item">
+            <div class="hist-header">
+              <span class="lang-tag css">CSS</span>
+              <span class="hist-text">display: flex; justify-content: center; align-items: center</span>
+              <span class="hist-time">13:55</span>
+            </div>
+            <div class="hist-body">
+              <div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>
+              <div class="section-text" style="margin-bottom:10px;">将元素设为弹性容器，子元素水平和垂直居中。</div>
+              <div class="content-subtitle"><i data-lucide="search"></i>详解</div>
+              <div class="section-text">flex 启用弹性布局，justify-content 控制主轴对齐，align-items 控制交叉轴对齐。</div>
+            </div>
+          </div>
+          <!-- history item 4 -->
+          <div class="hist-item">
+            <div class="hist-header">
+              <span class="lang-tag html">HTML</span>
+              <span class="hist-text">&lt;button onclick="handleClick()" class="btn-primary"&gt;提交&lt;/button&gt;</span>
+              <span class="hist-time">13:30</span>
+            </div>
+            <div class="hist-body">
+              <div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>
+              <div class="section-text" style="margin-bottom:10px;">定义一个按钮元素，点击时触发 handleClick 函数。</div>
+              <div class="content-subtitle"><i data-lucide="search"></i>详解</div>
+              <div class="section-text">button 是可点击的交互元素，onclick 绑定点击事件，class 用于样式控制。</div>
+            </div>
+          </div>
+          <!-- history item 5 -->
+          <div class="hist-item">
+            <div class="hist-header">
+              <span class="lang-tag js">JS</span>
+              <span class="hist-text">useEffect(() => { fetchData() }, [])</span>
+              <span class="hist-time">10:08</span>
+            </div>
+            <div class="hist-body">
+              <div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>
+              <div class="section-text" style="margin-bottom:10px;">React 副作用 Hook，组件挂载后执行数据获取。</div>
+              <div class="content-subtitle"><i data-lucide="search"></i>详解</div>
+              <div class="section-text">useEffect 在组件渲染后执行回调，空依赖数组 [] 表示仅首次渲染时执行一次。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel: Commands -->
+    <div class="panel" id="panel-commands">
+      <!-- List view -->
+      <div class="scroll-area" id="cmd-list-view">
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="搜索单词…" id="cmdSearch">
+          <div class="lang-filters">
+            <button class="lang-filter active" data-lang="all">全部</button>
+            <button class="lang-filter js" data-lang="js">JS</button>
+            <button class="lang-filter py" data-lang="py">PY</button>
+            <button class="lang-filter html" data-lang="html">HTML</button>
+            <button class="lang-filter css" data-lang="css">CSS</button>
+            <button class="lang-filter json" data-lang="json">JSON</button>
+          </div>
+        </div>
+        <div class="card-list" id="cmdCardList">
+          <div class="cmd-card" data-id="0" data-lang="js">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">fetch()</div>
+                <div class="cmd-hint">从服务器拿数据</div>
+                <div class="cmd-meta">src/api/user.ts · 06-12</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="cmd-card" data-id="1" data-lang="js">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">await</div>
+                <div class="cmd-hint">停下来等结果</div>
+                <div class="cmd-meta">src/api/user.ts · 06-12</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="cmd-card" data-id="2" data-lang="js">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">.then()</div>
+                <div class="cmd-hint">拿到结果后做下一步</div>
+                <div class="cmd-meta">src/api/user.ts · 06-12</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="cmd-card" data-id="3" data-lang="js">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">useState()</div>
+                <div class="cmd-hint">让组件记住数据</div>
+                <div class="cmd-meta">src/components/App.tsx · 06-11</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="cmd-card" data-id="4" data-lang="css">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">display: flex</div>
+                <div class="cmd-hint">让元素自动排成一行</div>
+                <div class="cmd-meta">src/styles/layout.css · 06-11</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="cmd-card" data-id="5" data-lang="html">
+            <div class="cmd-header">
+              <div class="cmd-info">
+                <div class="cmd-name">&lt;section&gt;</div>
+                <div class="cmd-hint">把页面分成不同的区域</div>
+                <div class="cmd-meta">index.html · 06-10</div>
+              </div>
+              <button class="cmd-delete" title="移除"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail view -->
+      <div class="detail-view" id="cmd-detail">
+        <div class="detail-header">
+          <button class="detail-back" id="cmd-back" title="返回"><i data-lucide="arrow-left"></i></button>
+        </div>
+        <div class="detail-scroll" id="cmd-detail-content">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+
+
+  </div>
+</div>
+
+<div class="demo-note"><strong>Demo</strong> · 主窗口 · 代码翻译 + 收藏 + 历史 + 命令库</div>
+
+</div>
+
+<!-- Lucide CDN -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<script>
+  // ── Render all Lucide icons ────────────────────
+  lucide.createIcons({
+    attrs: {
+      'stroke-width': '1.2', 'width': '16', 'height': '16',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }
+  });
+
+  // After Lucide renders, re-set sidebar icon sizes
+  document.querySelectorAll('.sidebar .lucide-icon').forEach(el => {
+    el.setAttribute('width', '18');
+    el.setAttribute('height', '18');
+    el.style.strokeWidth = '1.5';
+  });
+
+  // ── Sidebar switching ──────────────────────────
+  const sidebarBtns = document.querySelectorAll('.sidebar-btn');
+  const panels = document.querySelectorAll('.panel');
+
+  sidebarBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      sidebarBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const targetId = 'panel-' + this.dataset.panel;
+      panels.forEach(p => p.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+    });
+  });
+
+  // ── Detail data map (for favorites push-detail) ─
+  const detailData = {
+    0: { lang:'js', code:'const user = await fetch(\'/api/users\').then(r => r.json())',
+      summary:'异步请求用户数据，拿到响应后解析成 JSON 对象并存入变量。',
+      detail:'这行代码是一个异步操作链条：<br><br><strong>1.</strong> fetch() 像快递员去服务器取数据。<br><strong>2.</strong> .then() 拿到响应包裹后拆箱。<br><strong>3.</strong> await 让代码停下来等待。<br><strong>4.</strong> const user 把数据存进变量。',
+      words:[
+        {name:'fetch()',hint:'发起 HTTP 网络请求，返回 Promise',core:true},
+        {name:'await',hint:'暂停代码执行，等待异步结果',core:false},
+        {name:'.then()',hint:'Promise 成功后的链式处理',core:false},
+        {name:'.json()',hint:'将 HTTP 响应体解析为 JS 对象',core:false}
+      ],
+      parents:[
+        {name:'UserService',desc:'用户服务的业务逻辑封装'},
+        {name:'getUserProfile()',desc:'获取当前登录用户的个人信息',active:true,file:'src/services/user.ts:42'}
+      ]
+    },
+    1: { lang:'py', code:'with open(\'data.json\', \'r\') as f:\n    data = json.load(f)',
+      summary:'使用上下文管理器安全打开 JSON 文件并解析内容。',
+      detail:'with open() 自动管理文件关闭，json.load() 将文件内容解析为 Python 字典，无需手动调用 f.close()。',
+      words:[
+        {name:'with',hint:'上下文管理器，自动管理资源释放',core:true},
+        {name:'open()',hint:'打开文件并返回文件对象',core:true},
+        {name:'json.load()',hint:'从文件对象解析 JSON',core:false}
+      ],
+      parents:[
+        {name:'read_config()',desc:'读取项目配置文件',active:true,file:'src/io/reader.py:18'}
+      ]
+    },
+    2: { lang:'html', code:'<section id="main" class="container">',
+      summary:'定义页面主体内容区块。',
+      detail:'section 是 HTML5 语义化标签，用于将页面划分为逻辑区域。通常包含一个标题标签（h1-h6），有助于 SEO 和无障碍访问。',
+      words:[
+        {name:'<section>',hint:'HTML5 语义化分区容器',core:true}
+      ],
+      parents:[
+        {name:'<body>',desc:'页面可见内容根容器',active:true,file:'index.html:10'}
+      ]
+    },
+    3: { lang:'css', code:'.container {\n  display: flex;\n  justify-content: center;\n}',
+      summary:'将容器设为弹性布局，子元素水平居中排列。',
+      detail:'display: flex 一维布局模型。默认主轴水平方向，justify-content: center 将子元素在主轴上居中。',
+      words:[
+        {name:'display: flex',hint:'启用弹性盒子布局',core:true},
+        {name:'justify-content',hint:'控制主轴方向上的对齐方式',core:false}
+      ],
+      parents:[
+        {name:'.app-layout',desc:'应用整体布局容器',active:true,file:'style.css:5'}
+      ]
+    },
+    4: { lang:'js', code:'const doubled = nums.map(n => n * 2)',
+      summary:'遍历数组每个元素乘以 2，返回新数组。',
+      detail:'Array.map() 不改变原数组。回调函数的返回值成为新数组对应位置的元素，nums 保持不变。',
+      words:[
+        {name:'.map()',hint:'遍历数组并返回新数组',core:true},
+        {name:'=>',hint:'箭头函数，简洁的函数定义语法',core:false}
+      ],
+      parents:[
+        {name:'transformArray()',desc:'对数组执行批量转换',file:'src/utils/transform.js:28'}
+      ]
+    }
+  };
+
+  // ── Favorites: list → detail ───────────────────
+  document.querySelectorAll('.fav-card').forEach(card => {
+    card.addEventListener('click', function() {
+      const id = this.dataset.id;
+      const d = detailData[id];
+      if (!d) return;
+
+      // Set language tag
+      const langTag = document.getElementById('detail-lang');
+      langTag.textContent = d.lang.toUpperCase();
+      langTag.className = 'lang-tag ' + d.lang;
+
+      // Build detail content
+      let html = '';
+      html += '<div class="detail-code">' + d.code.replace(/</g,'&lt;') + '</div>';
+
+      html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>';
+      html += '<div class="section-text">' + d.summary + '</div></div>';
+
+      html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="search"></i>详解</div>';
+      html += '<div class="section-text">' + d.detail + '</div></div>';
+
+      if (d.words && d.words.length) {
+        html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="file-text"></i>代码单词</div>';
+        d.words.forEach(w => {
+          html += '<div class="word-card-sm"><div><div class="word-name-sm ' + (w.core?'core':'aux') + '">' + w.name + '</div><div class="word-hint-sm">' + w.hint + '</div></div></div>';
+        });
+        html += '</div>';
+      }
+
+      if (d.parents && d.parents.length) {
+        html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="git-branch"></i>父级结构</div><ul class="detail-tree">';
+        d.parents.forEach((p,i) => {
+          html += '<li class="dt-node">';
+          html += '<div class="dt-dot' + (p.active?' act':'') + '"></div>';
+          if (i < d.parents.length-1) html += '<div class="dt-line"></div>';
+          html += '<div><div class="dt-name">' + p.name + '</div>';
+          html += '<div class="dt-desc">' + p.desc + '</div>';
+          if (p.active && p.file) {
+            html += '<div class="dt-hl"><div class="dt-hl-code">' + d.code.replace(/</g,'&lt;').slice(0,40) + '...</div><div class="dt-hl-path">' + p.file + '</div></div>';
+          }
+          html += '</div></li>';
+        });
+        html += '</ul></div>';
+      }
+
+      document.getElementById('detail-content').innerHTML = html;
+      document.getElementById('fav-list').style.display = 'none';
+      document.getElementById('fav-detail').classList.add('active');
+
+      // Re-render Lucide icons in the detail
+      lucide.createIcons({
+        attrs: { 'stroke-width': '1.2', 'width': '16', 'height': '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+      });
+    });
+  });
+
+  // ── Favorites: back button ─────────────────────
+  document.getElementById('fav-back').addEventListener('click', function() {
+    document.getElementById('fav-detail').classList.remove('active');
+    document.getElementById('fav-list').style.display = '';
+  });
+
+  // ── History: expand/collapse ──────────────────
+  document.querySelectorAll('.hist-item .hist-header').forEach(header => {
+    header.addEventListener('click', function() {
+      this.parentElement.classList.toggle('expanded');
+    });
+  });
+
+  // ── Commands: detail data ──────────────────────
+  const cmdDetailData = {
+    0: { name:'fetch()',
+      definition:'从服务器拿数据。就像一个快递员，你告诉他地址，他去把包裹取回来。',
+      analogy:'就像：打电话去餐厅点外卖 — 你报地址，外卖送到你手上。',
+      scenario:'用在：需要从后端 API 获取数据时。比如加载用户信息、获取列表数据。',
+      template:'fetch(\'接口地址\')\n  .then(响应 => 响应.json())\n  .then(数据 => { /* 使用数据 */ })',
+      example:'const user = await fetch(\'/api/users\').then(r => r.json())',
+      exampleSrc:'src/services/user.ts:42',
+      related:['await','.then()','.json()']
+    },
+    1: { name:'await',
+      definition:'停下来，等结果回来了再继续往下跑。',
+      analogy:'就像：你去奶茶店点了一杯茶，在取餐区等着，拿到之后才去干别的事。',
+      scenario:'用在：调用异步函数时，需要拿到结果才能继续后续操作。',
+      template:'const 结果 = await 异步函数调用()',
+      example:'const user = await fetch(\'/api/users\').then(r => r.json())',
+      exampleSrc:'src/services/user.ts:42',
+      related:['async','fetch()','.then()']
+    },
+    2: { name:'.then()',
+      definition:'拿到上一步的结果后，接着做下一步处理。像一个流水线，一道工序做完传给下道。',
+      analogy:'就像：快递到了 → 拆开包裹 → 检查物品 → 签收。每一步都是 .then()。',
+      scenario:'用在：需要把异步操作分成多步串联处理时。',
+      template:'异步函数()\n  .then(结果 => 处理结果)\n  .then(处理后 => 继续处理)',
+      example:'fetch(\'/api/users\').then(r => r.json()).then(data => console.log(data))',
+      exampleSrc:'src/services/user.ts:42',
+      related:['fetch()','.json()','await']
+    },
+    3: { name:'useState()',
+      definition:'让 React 组件"记住"一个数据，数据变了组件自动刷新显示。',
+      analogy:'就像：手机备忘录 — 你改了内容，屏幕立刻显示最新的。不需要手动刷新。',
+      scenario:'用在：组件中需要存储会变化的数据，如输入框内容、开关状态、计数器。',
+      template:'const [值, 修改函数] = useState(初始值)',
+      example:'const [count, setCount] = useState(0)',
+      exampleSrc:'src/components/Counter.tsx:5',
+      related:['useEffect()','React']
+    },
+    4: { name:'display: flex',
+      definition:'把一堆元素自动排成一行（或一列），不用自己算位置。',
+      analogy:'就像：书架上的书自动排列 — 加一本书，其他的自动让位置，不会掉下来。',
+      scenario:'用在：需要做页面布局、让元素水平或垂直排列时。替代传统的 float 和 position。',
+      template:'选择器 {\n  display: flex;\n  gap: 间距;\n  justify-content: 对齐方式;\n}',
+      example:'.container {\n  display: flex;\n  gap: 16px;\n  justify-content: center;\n}',
+      exampleSrc:'src/styles/layout.css:12',
+      related:['justify-content','align-items','flex-direction']
+    },
+    5: { name:'<section>',
+      definition:'把页面的一个"区域"包起来，告诉浏览器"这一块是一个独立的主题"。',
+      analogy:'就像：报纸的版面分区 — 头版、财经版、体育版，都是有独立主题的区域。',
+      scenario:'用在：划分页面结构时，代替没有语义的 <div>，让代码更清晰，也方便搜索引擎理解。',
+      template:'<section>\n  <h2>区块标题</h2>\n  <!-- 区块内容 -->\n</section>',
+      example:'<section id="main-content">\n  <h2>产品列表</h2>\n  <div class="product-grid">...</div>\n</section>',
+      exampleSrc:'index.html:15',
+      related:['<article>','<nav>','<header>']
+    }
+  };
+
+  // ── Commands: list → detail ────────────────────
+  document.querySelectorAll('#cmdCardList .cmd-card').forEach(card => {
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('.cmd-delete')) return;
+      const id = this.dataset.id;
+      const d = cmdDetailData[id];
+      if (!d) return;
+
+      let html = '';
+      html += '<div class="cmd-detail-word">' + d.name + '</div>';
+
+      html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="book-open"></i>是什么</div>';
+      html += '<div class="cmd-detail-text">' + d.definition + '</div></div>';
+
+      html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="message-circle"></i>就像</div>';
+      html += '<div class="cmd-detail-text">' + d.analogy + '</div></div>';
+
+      html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="crosshair"></i>用在</div>';
+      html += '<div class="cmd-detail-text">' + d.scenario + '</div></div>';
+
+      html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="file-code"></i>写法模板</div>';
+      html += '<div class="cmd-detail-template">' + d.template.replace(/\n/g,'<br>') + '</div></div>';
+
+      html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="eye"></i>示例</div>';
+      html += '<div class="cmd-detail-example">' + d.example.replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</div>';
+      if (d.exampleSrc) html += '<div class="cmd-meta" style="margin-top:4px;">' + d.exampleSrc + '</div>';
+      html += '</div>';
+
+      if (d.related && d.related.length) {
+        html += '<div class="cmd-detail-block"><div class="content-subtitle"><i data-lucide="link"></i>常搭配</div>';
+        html += '<div class="cmd-detail-related">';
+        d.related.forEach(r => { html += '<span class="cmd-related-tag">' + r + '</span>'; });
+        html += '</div></div>';
+      }
+
+      document.getElementById('cmd-detail-content').innerHTML = html;
+      document.getElementById('cmd-list-view').style.display = 'none';
+      document.getElementById('cmd-detail').classList.add('active');
+
+      // Re-render Lucide icons in the detail
+      lucide.createIcons({
+        attrs: { 'stroke-width': '1.2', 'width': '16', 'height': '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+      });
+    });
+  });
+
+  // ── Commands: back button ──────────────────────
+  document.getElementById('cmd-back').addEventListener('click', function() {
+    document.getElementById('cmd-detail').classList.remove('active');
+    document.getElementById('cmd-list-view').style.display = '';
+  });
+
+  // ── Command delete ─────────────────────────────
+  document.querySelectorAll('.cmd-delete').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const card = this.closest('.cmd-card');
+      card.style.opacity = '0'; card.style.transition = 'opacity 0.2s';
+      setTimeout(() => card.remove(), 200);
+    });
+  });
+
+  // ── Lang filter: scrolls through own panel ────
+  document.querySelectorAll('.lang-filter').forEach(filter => {
+    filter.addEventListener('click', function() {
+      const panel = this.closest('.panel');
+      if (!panel) return;
+      panel.querySelectorAll('.lang-filter').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const lang = this.dataset.lang;
+
+      panel.querySelectorAll('.fav-card, .hist-item, .cmd-card').forEach(item => {
+        const itemLang = item.dataset.lang || '';
+        item.style.display = (lang === 'all' || itemLang === lang) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Translate: mock translate ──────────────────
+  const trInput = document.getElementById('tr-input');
+  const trInput2 = document.getElementById('tr-input2');
+  const trLang = document.getElementById('tr-lang');
+  const trLang2 = document.getElementById('tr-lang2');
+  const trEmpty = document.getElementById('tr-empty');
+  const trResult = document.getElementById('tr-result');
+  const trContent = document.getElementById('tr-content');
+
+  function doTranslate(inputEl, langEl) {
+    const code = inputEl.value.trim();
+    if (!code) return;
+    const lang = langEl.value;
+
+    // sync inputs
+    trInput.value = code;
+    trInput2.value = code;
+    trLang.value = lang;
+    trLang2.value = lang;
+
+    // Build result card (reuse popup layout)
+    const langLabel = lang.toUpperCase();
+    const langClass = lang === 'ts' ? 'js' : lang;
+    const tagClass = (['js','py','html','css','json'].includes(langClass)) ? langClass : 'js';
+
+    let html = '';
+    html += '<div class="detail-code">' + code.replace(/</g,'&lt;').slice(0,120) + (code.length>120?'...':'') + '</div>';
+    html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="message-circle"></i>概述</div>';
+    html += '<div class="section-text">异步处理数据并返回结果。</div></div>';
+    html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="search"></i>详解</div>';
+    html += '<div class="section-text">对 "' + code.slice(0,30) + '..." 进行解析，识别关键命令并逐项解释。</div></div>';
+
+    html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="file-text"></i>代码单词</div>';
+    html += '<div class="word-card-sm"><div><div class="word-name-sm core">示例命令</div><div class="word-hint-sm">模拟单词释义，可点击 + 加入命令库</div></div><button class="word-add-demo" style="flex-shrink:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#9B9B9B;cursor:pointer;background:none;border:none;font-size:14px;">+</button></div></div>';
+
+    html += '<div class="detail-section"><div class="content-subtitle"><i data-lucide="git-branch"></i>父级结构</div>';
+    html += '<div class="section-text" style="color:#9B9B9B;">暂无法识别父级 — 粘贴模式下缺少文件上下文，建议使用 F6 快捷键获取完整结构。</div></div>';
+
+    trContent.innerHTML = html;
+    trEmpty.style.display = 'none';
+    trResult.classList.add('active');
+
+    lucide.createIcons({
+      attrs: { 'stroke-width': '1.2', 'width': '16', 'height': '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+    });
+  }
+
+  document.getElementById('tr-btn').addEventListener('click', () => doTranslate(trInput, trLang));
+  document.getElementById('tr-btn2').addEventListener('click', () => doTranslate(trInput2, trLang2));
+
+  // Enter key in inputs
+  [trInput, trInput2].forEach(el => {
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') doTranslate(el, el === trInput ? trLang : trLang2);
+    });
+  });
+
+  // ── Stats row click ───────────────────────────
+  document.querySelectorAll('.stat-row').forEach(row => {
+    row.addEventListener('click', function() {
+      const word = this.dataset.word;
+      if (!word) return;
+      // Switch to favorites tab and search
+      sidebarBtns.forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-panel="favorites"]').classList.add('active');
+      panels.forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-favorites').classList.add('active');
+      const search = document.getElementById('favSearch');
+      if (search) { search.value = word; search.dispatchEvent(new Event('input')); }
+    });
+  });
+</script>
+
+</body>
+</html>

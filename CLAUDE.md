@@ -53,6 +53,28 @@ ReadCode 是一个面向 VibeCoding 初学者的代码阅读桌面工具。用�
 2. 先跑通再打磨（功能优先，UI 精调在 Phase 5）
 3. AST 结构信息优先于 AI 解释（离线可用 > 在线依赖）
 4. 每完成一个任务记录到 `devlog/`
+5. **所有图标必须使用 Lucide 库，禁止任何 emoji** — 禁止手写 SVG 路径、禁止在 HTML/JS/文案/注释中使用 emoji 作为图标或语义标记。
+
+   用法：
+   ```html
+   <i data-lucide="icon-name"></i>
+   ```
+
+   ```js
+   lucide.createIcons({
+     attrs: {
+       'stroke-width': '1.2',
+       'width': '16',
+       'height': '16',
+       'stroke-linecap': 'round',
+       'stroke-linejoin': 'round'
+     }
+   });
+   ```
+
+   图标查找：[Lucide Icons](https://lucide.dev/icons)
+
+   例外：CSS 圆点（tree-dot）、分隔线等纯装饰几何形状可用 CSS 绘制。
 
 ### 新功能讨论
 
