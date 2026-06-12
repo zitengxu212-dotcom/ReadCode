@@ -3,57 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ReadCode · Explanation</title>
+  <title>ReadCode</title>
   <link rel="stylesheet" href="../shared/swiss.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="popup-container" id="popup">
-    <!-- Drag Handle + Actions -->
-    <div class="popup-header">
-      <span class="popup-drag-hint"></span>
-      <button class="popup-fav-btn" id="fav-btn" title="收藏">☆</button>
-      <button class="popup-close-btn" id="close-btn" title="关闭">✕</button>
+  <div class="popup-card" id="popup">
+
+    <!-- Layer 1: Code Header -->
+    <div class="code-header">
+      <span class="lang-tag" id="lang-tag">JS</span>
+      <span class="selected-code" id="selected-code" title="点击展开/收起"></span>
+      <button class="top-action" id="btn-bookmark" title="收藏">
+        <i data-lucide="star"></i>
+      </button>
+      <button class="top-action" id="btn-close" title="关闭">
+        <i data-lucide="x"></i>
+      </button>
     </div>
 
-    <!-- AI Status Indicator -->
-    <div class="popup-ai-status" id="ai-status" style="display:none">
-      <span class="ai-status-dot"></span>
-      <span class="ai-status-text">AI 解释生成中…</span>
-    </div>
-
-    <!-- One-line Summary (AI) -->
-    <div class="popup-block" id="block-summary">
-      <h2>📍 这一行做了什么</h2>
+    <!-- Layer 2: Summary -->
+    <div class="section" id="section-summary">
+      <div class="section-title"><i data-lucide="message-circle"></i> 概述</div>
       <div class="skeleton" id="summary-skeleton"></div>
-      <p class="popup-body" id="summary-text" style="display:none"></p>
+      <div class="section-body" id="summary-text" style="display:none"></div>
     </div>
 
-    <!-- Parent Structure (Local AST) -->
-    <div class="popup-block" id="block-parent">
-      <h2>📦 你在这里</h2>
+    <!-- Layer 3: Detail -->
+    <div class="section" id="section-detail">
+      <div class="section-title"><i data-lucide="search"></i> 详解</div>
+      <div class="skeleton" id="detail-skeleton"></div>
+      <div class="section-body" id="detail-body" style="display:none"></div>
+    </div>
+
+    <!-- Layer 4: Word Cards -->
+    <div class="section" id="section-words">
+      <div class="section-title"><i data-lucide="file-text"></i> 代码单词</div>
+      <div class="word-card-list" id="word-list"></div>
+    </div>
+
+    <!-- Layer 5: Parent Structure -->
+    <div class="section" id="section-parents">
+      <div class="section-title"><i data-lucide="git-branch"></i> 父级结构</div>
       <div class="breadcrumb" id="breadcrumb"></div>
-      <div class="tree-view" id="tree-view"></div>
+      <span class="tree-sep"></span>
+      <div class="tree-list" id="tree-view"></div>
     </div>
 
-    <!-- Functions/APIs Used (Local AST) -->
-    <div class="popup-block" id="block-apis">
-      <h2>🧩 使用的函数/API</h2>
-      <ul class="api-list" id="api-list"></ul>
-      <div class="api-more" id="api-more" style="display:none">··· 还有 <span id="api-more-count"></span> 个</div>
-    </div>
-
-    <!-- Line-by-line Detail (AI, Collapsible) -->
-    <div class="popup-block collapsible collapsed" id="block-detail">
-      <h2 class="collapsible-header" id="detail-header">
-        📖 逐行详解
-        <span class="collapse-arrow">▼</span>
-      </h2>
-      <div class="collapsible-body" id="detail-body">
-        <div class="skeleton" id="detail-skeleton"></div>
-        <div class="dual-table" id="detail-table" style="display:none"></div>
-      </div>
-    </div>
   </div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
