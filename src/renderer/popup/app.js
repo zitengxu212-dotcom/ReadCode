@@ -56,6 +56,7 @@ document.getElementById('btn-bookmark').addEventListener('click', function() {
 // ── Phase 1: AST Data (immediate) ─────────────────────────────────
 function renderPhase1(data) {
   const ast = data.ast;
+  console.log('[Popup] Phase 1 — AST received:', ast ? (ast.words ? ast.words.length + ' words' : 'no words field') : 'no ast');
 
   // Layer 1: Code Header
   renderCodeHeader(data);

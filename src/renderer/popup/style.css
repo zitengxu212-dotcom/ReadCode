@@ -11,11 +11,24 @@ body {
   max-width: 100vw;
   background: #FFFFFF;
   border-radius: 16px;
-  padding: 20px;
+  padding: 0 20px 20px;
   font-size: 13px;
   color: #1A1A1A;
   height: 100vh;
   overflow-y: auto;
+}
+
+/* ── Drag Handle ─────────────────────────────── */
+.drag-bar {
+  height: 20px;
+  width: 100%;
+  -webkit-app-region: drag;
+  cursor: grab;
+  border-radius: 16px 16px 0 0;
+  flex-shrink: 0;
+}
+.drag-bar:active {
+  cursor: grabbing;
 }
 
 /* ── Layer 1: Code Header ────────────────────── */
@@ -24,11 +37,6 @@ body {
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
-  -webkit-app-region: drag;
-  cursor: grab;
-}
-.code-header:active {
-  cursor: grabbing;
 }
 
 .selected-code {
@@ -43,7 +51,6 @@ body {
   max-width: 280px;
   cursor: pointer;
   transition: max-width 0.25s ease;
-  -webkit-app-region: no-drag;
 }
 .selected-code.expanded {
   white-space: normal;
@@ -65,7 +72,6 @@ body {
   flex-shrink: 0;
   transition: color 0.15s, background 0.15s;
   padding: 0;
-  -webkit-app-region: no-drag;
 }
 .top-action:hover {
   color: #1A1A1A;

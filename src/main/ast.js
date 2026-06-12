@@ -320,6 +320,10 @@ function extractWords(node, source, language) {
   const words = [];
   const seen = new Set();
 
+  console.log('[AST:words] Extracting from node type:', node.type, 'lang:', language,
+    'children:', node.children ? node.children.length : 0,
+    'namedChildren:', node.namedChildren ? node.namedChildren.length : 0);
+
   // Importance classification heuristics
   const coreKeywords = new Set([
     'fetch', 'require', 'import', 'export', 'useState', 'useEffect',
@@ -453,11 +457,80 @@ function extractWords(node, source, language) {
 
   walk(node);
 
+  console.log('[AST:words] Tree-sitter found', words.length, 'words:', words.map(w => w.name));
+
+  // Fallback: if tree-sitter found nothing, use regex on source
+  if (words.length === 0 && source) {
+    console.log('[AST:words] Falling back to regex extraction');
+    const fallback = extractWordsRegex(source, language);
+    fallback.forEach(w => addWord(w.name, w.importance));
+  }
+
   // Sort: core first, then helper, then aux
   const order = { core: 0, helper: 1, aux: 2 };
   words.sort((a, b) => order[a.importance] - order[b.importance]);
 
-  return words.slice(0, 8);
+  const result = words.slice(0, 8);
+  console.log('[AST:words] Final count:', result.length);
+  return result;
+}
+
+/**
+ * Regex-based fallback word extractor.
+ * Used when tree-sitter AST walk yields no results.
+ */
+function extractWordsRegex(source, language) {
+  const words = [];
+  const seen = new Set();
+
+  function add(name, imp) {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    words.push({ name, hint: '', importance: imp, language });
+  }
+
+  const firstLine = source.split('\n')[0];
+
+  if (language === 'python') {
+    const kwMap = { def: 'core', class: 'core', import: 'core', from: 'helper',
+      return: 'core', yield: 'core', with: 'helper', raise: 'helper', pass: 'aux' };
+    for (const [kw, imp] of Object.entries(kwMap)) {
+      if (firstLine.match(new RegExp('\\b' + kw + '\\b'))) add(kw, imp);
+    }
+    const calls = firstLine.match(/\b(\w+)\s*\(/g);
+    if (calls) calls.forEach(c => { const n = c.replace(/\s*\($/, '') + '()'; if (!['def','class','if','for','while','with','return','import','from'].includes(c.replace(/\s*\($/, ''))) add(n, 'core'); });
+  } else if (['html'].includes(language)) {
+    const tags = firstLine.match(/<\/?(\w+)/g);
+    if (tags) tags.forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>', 'core'));
+  } else if (['css'].includes(language)) {
+    const props = firstLine.match(/([\w-]+)\s*:/g);
+    if (props) props.forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
+  } else {
+    // JS/TS/JSON
+    const jsKw = { await: 'helper', async: 'helper', const: 'aux', let: 'aux', var: 'aux',
+      return: 'core', import: 'core', export: 'core', try: 'helper', catch: 'helper',
+      throw: 'helper', if: 'helper', for: 'helper', while: 'helper' };
+    for (const [kw, imp] of Object.entries(jsKw)) {
+      if (firstLine.match(new RegExp('\\b' + kw + '\\b'))) add(kw, imp);
+    }
+    // Function calls: identifier(
+    const calls = firstLine.match(/\b(\w+)\s*\(/g);
+    if (calls) calls.forEach(c => {
+      const n = c.replace(/\s*\($/, '') + '()';
+      if (!['if','for','while','switch','catch','function'].includes(c.replace(/\s*\($/, ''))) add(n, 'core');
+    });
+    // Method calls: .method()
+    const methods = firstLine.match(/\.(\w+)\s*\(/g);
+    if (methods) methods.forEach(m => { const n = m.replace(/\s*\($/, '()'); add(n, 'aux'); });
+    // new keyword
+    if (firstLine.match(/\bnew\s+(\w+)/)) {
+      const m = firstLine.match(/\bnew\s+(\w+)/);
+      if (m) add('new ' + m[1] + '()', 'core');
+    }
+  }
+
+  console.log('[AST:words] Regex fallback found', words.length, 'words');
+  return words;
 }
 
 /**
