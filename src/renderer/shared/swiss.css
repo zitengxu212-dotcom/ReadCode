@@ -173,6 +173,57 @@ h2 { font-size: 13px; font-weight: 600; color: var(--color-text); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-bar-track); border-radius: 2px; }
 
+/* --- Language Tags --- */
+.lang-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.lang-tag.js  { background: rgba(247,223,30,0.15); color: #BBA514; }
+.lang-tag.ts  { background: rgba(49,120,198,0.15); color: #2563EB; }
+.lang-tag.py  { background: rgba(55,118,171,0.15); color: #295A83; }
+.lang-tag.html{ background: rgba(227,79,38,0.15);  color: #B33D1C; }
+.lang-tag.css { background: rgba(21,114,182,0.15); color: #0F5690; }
+.lang-tag.json{ background: rgba(107,107,107,0.15);color: #4B4B4B; }
+
+/* --- Section Title (L1 block title) --- */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+}
+.section-title i {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Content Subtitle (L2 detail subtitle) --- */
+.content-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+.content-subtitle i {
+  width: 12px;
+  height: 12px;
+}
+
 /* --- Empty State --- */
 .empty-state {
   text-align: center;

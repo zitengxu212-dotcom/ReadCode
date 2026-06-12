@@ -285,4 +285,221 @@ function extractAPIs(node, source) {
   return calls.slice(0, 5);
 }
 
-module.exports = { initParser, analyzeSelection };
+/**
+ * Extract code words (identifiers, keywords, method calls) from a selection node.
+ * Used to power the "word cards" layer in the popup.
+ *
+ * @param {object} node   - tree-sitter node (the selection/leaf node)
+ * @param {string} source - full source text
+ * @param {string} language - normalized language name (js/ts/py/html/css/json)
+ * @returns {Array<{name: string, hint: string, importance: 'core'|'helper'|'aux', language: string}>}
+ */
+function extractWords(node, source, language) {
+  const words = [];
+  const seen = new Set();
+
+  // Importance classification heuristics
+  const coreKeywords = new Set([
+    'fetch', 'require', 'import', 'export', 'useState', 'useEffect',
+    'open', 'read', 'write', 'map', 'filter', 'reduce',
+    'def', 'class', 'return', 'yield', 'async', 'await',
+    'display', 'position', 'justify-content', 'align-items',
+    'querySelector', 'getElementById', 'addEventListener'
+  ]);
+
+  const helperKeywords = new Set([
+    '.then', '.catch', '.json', '.text', '.map', '.filter',
+    'try', 'catch', 'finally', 'throw',
+    'from', 'as', 'with', 'print',
+    'flex-direction', 'grid-template'
+  ]);
+
+  function addWord(name, importance) {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    words.push({
+      name: name,
+      hint: '',
+      importance: importance,
+      language: language
+    });
+  }
+
+  function walk(n) {
+    // --- Call expressions ---
+    if (n.type === 'call_expression') {
+      const funcNode = n.childForFieldName?.('function');
+      if (funcNode) {
+        const name = funcNode.text;
+        // Determine importance
+        let imp = 'helper';
+        if (coreKeywords.has(name)) imp = 'core';
+        else if (helperKeywords.has(name)) imp = 'helper';
+        else if (name.startsWith('.')) imp = 'aux';
+        else imp = 'core'; // unknown function calls default to core
+        addWord(name, imp);
+      }
+    }
+
+    // --- New expressions ---
+    if (n.type === 'new_expression') {
+      const ctorNode = n.childForFieldName?.('constructor');
+      if (ctorNode) {
+        addWord('new ' + ctorNode.text, 'core');
+      }
+    }
+
+    // --- Member expressions (method chains like .then(), .json()) ---
+    if (n.type === 'member_expression') {
+      const propNode = n.childForFieldName?.('property');
+      if (propNode) {
+        const name = '.' + propNode.text + '()';
+        let imp = 'aux';
+        if (helperKeywords.has(name)) imp = 'helper';
+        addWord(name, imp);
+      }
+    }
+
+    // --- Await expression ---
+    if (n.type === 'await_expression') {
+      addWord('await', 'helper');
+    }
+
+    // --- Keywords (leaf nodes) ---
+    const kwMap = {
+      'return': 'core',
+      'import': 'core',
+      'export': 'core',
+      'async': 'helper',
+      'const': 'aux',
+      'let': 'aux',
+      'var': 'aux',
+      'try': 'helper',
+      'catch': 'helper',
+      'throw': 'helper',
+      'if': 'helper',
+      'else': 'aux',
+      'for': 'helper',
+      'while': 'helper',
+      'break': 'aux',
+      'continue': 'aux'
+    };
+    // For JS/TS: detect keyword tokens
+    if (n.type === 'return_statement') addWord('return', 'core');
+    if (n.type === 'import_statement') addWord('import', 'core');
+    if (n.type === 'export_statement') addWord('export', 'core');
+    if (n.type === 'try_statement') addWord('try', 'helper');
+    if (n.type === 'throw_statement') addWord('throw', 'helper');
+    if (n.type === 'if_statement') addWord('if', 'helper');
+    if (n.type === 'for_statement' || n.type === 'for_in_statement') addWord('for', 'helper');
+    if (n.type === 'while_statement') addWord('while', 'helper');
+
+    // --- Python keywords ---
+    if (n.type === 'import_statement' || n.type === 'import_from_statement') {
+      addWord('import', 'core');
+    }
+    if (n.type === 'with_statement') addWord('with', 'helper');
+    if (n.type === 'raise_statement') addWord('raise', 'helper');
+    if (n.type === 'pass_statement') addWord('pass', 'aux');
+
+    // --- CSS: property names ---
+    if (n.type === 'declaration') {
+      const propNode = n.childForFieldName?.('property');
+      if (propNode) {
+        const name = propNode.text;
+        let imp = 'helper';
+        if (coreKeywords.has(name)) imp = 'core';
+        addWord(name, imp);
+      }
+    }
+
+    // --- HTML: tag names ---
+    if (n.type === 'start_tag' || n.type === 'element') {
+      const nameNode = n.childForFieldName?.('name');
+      if (nameNode) {
+        addWord('<' + nameNode.text + '>', 'core');
+      }
+    }
+
+    // Recurse
+    if (n.children) {
+      for (const child of n.children) {
+        walk(child);
+      }
+    }
+  }
+
+  walk(node);
+
+  // Sort: core first, then helper, then aux
+  const order = { core: 0, helper: 1, aux: 2 };
+  words.sort((a, b) => order[a.importance] - order[b.importance]);
+
+  return words.slice(0, 8);
+}
+
+/**
+ * Parse a code string (no file) for the translate panel.
+ *
+ * @param {string} source   - code text
+ * @param {string} language - VSCode language ID
+ * @returns {{ breadcrumb: string, tree: Array, apis: Array, words: Array }}
+ */
+async function analyzeCodeString(source, language) {
+  await initParser();
+
+  const lang = normalizeLanguage(language);
+  const Lang = languageMap[lang];
+  if (!Lang) {
+    return {
+      breadcrumb: '(粘贴代码)',
+      tree: [{ type: 'selection', name: '代码片段', desc: `语言: ${language}`, indent: 0, selected: true }],
+      apis: [],
+      words: []
+    };
+  }
+
+  parser.setLanguage(Lang);
+  const tree = parser.parse(source);
+  const root = tree.rootNode;
+
+  // Find top-level structure nodes
+  const chain = [];
+  function collectTopLevel(n) {
+    for (const child of n.children) {
+      if (isStructureNode(child.type)) {
+        chain.push({
+          type: child.type,
+          name: extractName(child, source),
+          desc: nodeTypeLabel(child.type),
+          startRow: child.startPosition.row + 1,
+          indent: chain.length * 16,
+          selected: false
+        });
+      }
+    }
+  }
+  collectTopLevel(root);
+
+  // Add selection leaf
+  chain.push({
+    type: 'selection',
+    name: source.slice(0, 60).split('\n')[0],
+    desc: '(粘贴模式，无文件上下文)',
+    indent: chain.length * 16,
+    selected: true
+  });
+
+  // Extract APIs and words from the whole tree
+  const apis = extractAPIs(root, source);
+  const words = extractWords(root, source, lang);
+
+  return {
+    breadcrumb: '(粘贴模式)',
+    tree: chain,
+    apis: apis.slice(0, 5),
+    words: words
+  };
+}
+
+module.exports = { initParser, analyzeSelection, analyzeCodeString };
