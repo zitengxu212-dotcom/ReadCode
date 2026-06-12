@@ -1,5 +1,13 @@
 # CLAUDE.md — ReadCode 项目工作指引
 
+> ## ⚠️ 硬性规则：第一步必须读本文件
+>
+> **进行任何操作之前——包括回答问题、写代码、搜索文件、分析问题——必须先 Read 本文件。**
+>
+> 这是第一条规则，没有例外。不读 CLAUDE.md 就动手 = 违规。
+
+---
+
 ## 项目概述
 
 ReadCode 是一个面向 VibeCoding 初学者的代码阅读桌面工具。用户在 VSCode 中选中代码 → 按 Ctrl+R → 弹出 Swiss Design 风格解释卡片。产品形态为独立 .exe（Electron + Monaco Editor），不依赖 VSCode 运行，通过桥接扩展与 VSCode 通信。
@@ -94,6 +102,7 @@ ReadCode 是一个面向 VibeCoding 初学者的代码阅读桌面工具。用�
 
 每次开始写或改代码前，必须先：
 
+0. **阅读本文件** — 打开 [CLAUDE.md](CLAUDE.md)，这是第一步，任何操作前必做
 1. **阅读踩坑戒律** — 打开 [devlog/pitfalls.md](devlog/pitfalls.md)，确认本次修改不触犯已有戒律
 2. **UI/功能变更先做 Demo** — 涉及以下任一情况时，必须先产出独立 demo 文件供用户审查：
    - 新增或修改 UI 组件（弹窗布局、卡片样式、颜色、字体等）
