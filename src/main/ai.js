@@ -180,7 +180,10 @@ function quickScanWordNames(code, language) {
   };
 
   if (language && (language.toLowerCase().includes('python') || language === 'py')) {
-    ['def','class','import','from','return','yield','with','raise'].forEach(kw => {
+    ['def','class','import','from','return','yield','raise',
+     'if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del',
+     'pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'
+    ].forEach(kw => {
       if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
     (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
@@ -200,8 +203,11 @@ function quickScanWordNames(code, language) {
   } else if (language && (language.toLowerCase().includes('css'))) {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
   } else {
-    // JS/TS/JSON
-    ['await','async','const','let','var','return','import','export','new'].forEach(kw => {
+    // JS/TS/JSON — ECMAScript spec keywords (complete)
+    ['function','class','return','import','export','new','yield','throw',
+     'if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void',
+     'const','let','var','break','continue','static','get','set','true','false','null','undefined'
+    ].forEach(kw => {
       if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
     (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {

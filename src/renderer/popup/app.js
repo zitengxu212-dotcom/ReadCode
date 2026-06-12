@@ -323,9 +323,13 @@ function quickScanWords(code, lang) {
 
   if (lang === 'py') {
     // Python keywords
-    ['def','class','import','from','return','yield','with','raise'].forEach(kw => {
-      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, kw === 'def' || kw === 'class' ? 'core' : 'helper');
-    });
+    // Python spec keywords (complete)
+    const pyCore = ['def','class','import','from','return','yield','raise'];
+    const pyHelper = ['if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del'];
+    const pyAux = ['pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'];
+    pyCore.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
+    pyHelper.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
+    pyAux.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
     // Function calls
     (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const name = m.replace(/\s*\($/, '') + '()';
@@ -346,10 +350,13 @@ function quickScanWords(code, lang) {
   } else if (lang === 'css') {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
   } else {
-    // JS/TS
-    ['await','async','const','let','var','return','import','export','new','try','catch'].forEach(kw => {
-      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, kw === 'return' || kw === 'import' ? 'core' : 'helper');
-    });
+    // JS/TS — ECMAScript spec keywords (complete, not ad-hoc)
+    const jsCore = ['function','class','return','import','export','new','yield','throw'];
+    const jsHelper = ['if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void'];
+    const jsAux = ['const','let','var','break','continue','static','get','set','true','false','null','undefined'];
+    jsCore.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
+    jsHelper.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
+    jsAux.forEach(kw => { if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
     // Function calls: foo()
     (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
       const name = m.replace(/\s*\($/, '') + '()';
