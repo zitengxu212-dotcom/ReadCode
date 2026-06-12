@@ -163,6 +163,50 @@ async function chat(messages) {
   }
 }
 
+// ── Word scanner (regex, no tree-sitter dependency) ──────────────
+
+/**
+ * Quick regex scan to extract function calls, method calls, and keywords
+ * from source code. Used to tell the AI which words to explain.
+ */
+function quickScanWordNames(code, language) {
+  if (!code) return [];
+  const line = code.split('\n')[0];
+  const seen = new Set();
+  const words = [];
+
+  const add = (name) => {
+    if (name && !seen.has(name)) { seen.add(name); words.push(name); }
+  };
+
+  if (language && (language.toLowerCase().includes('python') || language === 'py')) {
+    ['def','class','import','from','return','yield','with','raise'].forEach(kw => {
+      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
+    });
+    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+      const n = m.replace(/\s*\($/, '') + '()';
+      if (!/^(def|class|if|for|while|with|return)$/.test(n.replace('()',''))) add(n);
+    });
+  } else if (language && (language.toLowerCase().includes('html'))) {
+    (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>'));
+  } else if (language && (language.toLowerCase().includes('css'))) {
+    (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
+  } else {
+    // JS/TS/JSON
+    ['await','async','const','let','var','return','import','export','new'].forEach(kw => {
+      if (line.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
+    });
+    (line.match(/\b(\w+)\s*\(/g) || []).forEach(m => {
+      const n = m.replace(/\s*\($/, '') + '()';
+      if (!/^(if|for|while|switch|catch|return)$/.test(n.replace('()',''))) add(n);
+    });
+    (line.match(/\.(\w+)\s*\(/g) || []).forEach(m => add(m.replace(/\s*\($/, '()')));
+  }
+
+  console.log('[AI:prompt] Quick-scanned words:', words.join(', ') || '(none)');
+  return words.slice(0, 8);
+}
+
 // ── Prompt builder ─────────────────────────────────────────────────
 
 /**
@@ -180,10 +224,8 @@ function buildPrompt(codeData) {
     ? ast.tree.filter(n => n.type !== 'selection')
     : [];
 
-  // Extract word names from AST (if available)
-  const astWords = (ast && ast.words && ast.words.length > 0)
-    ? ast.words.map(w => w.name)
-    : [];
+  // Extract word names from source code via regex (reliable, language-agnostic)
+  const scanWords = quickScanWordNames(sourceCode, language);
 
   // Build parent chain text
   let parentText = '';
@@ -219,9 +261,9 @@ function buildPrompt(codeData) {
     `语言：${language || '未知'}`,
     ``,
     parentText,
-    astWords.length > 0 ? [
+    scanWords.length > 0 ? [
       '【代码中的关键单词】',
-      ...astWords.map((w, i) => `  ${i + 1}. ${w}`),
+      ...scanWords.map((w, i) => `  ${i + 1}. ${w}`),
       '',
       '请为以上每个单词提供一个简短通俗的中文解释（≤15字），并标注重要性（core=核心操作 / helper=辅助 / aux=附属）。'
     ].join('\n') : '',
@@ -234,7 +276,7 @@ function buildPrompt(codeData) {
     '{',
     '  "summary": "一句话概括选中代码的作用（≤40字，通俗易懂）",',
     parentExplainsSchema ? `  "parentExplains": [\n${parentExplainsSchema}\n  ],` : '',
-    astWords.length > 0 ? `  "words": [\n${astWords.map((w, i) => `    {"name": "${w}", "hint": "通俗解释（≤15字）", "importance": "core|helper|aux"}`).join(',\n')}\n  ],` : '',
+    scanWords.length > 0 ? `  "words": [\n${scanWords.map((w, i) => `    {"name": "${w}", "hint": "通俗解释（≤15字）", "importance": "core|helper|aux"}`).join(',\n')}\n  ],` : '',
     '  "lineDetail": "逐行解释这段代码，用通俗的中文，适合编程初学者理解。可以用简单的 Markdown 格式（仅限加粗和列表）"',
     '}'
   ].filter(Boolean).join('\n');
