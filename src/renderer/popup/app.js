@@ -368,49 +368,14 @@ function quickScanWords(code, lang) {
     jsHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
     jsAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
 
-    // Standard built-in function calls (whitelist only — no project-specific names)
-    const stdFns = [
-      // Web / Node API
-      'fetch','querySelector','querySelectorAll','getElementById','getElementsByClassName',
-      'addEventListener','removeEventListener','dispatchEvent',
-      'setTimeout','setInterval','clearTimeout','clearInterval',
-      'console.log','console.error','console.warn','console.table',
-      'JSON.parse','JSON.stringify','JSON.parse',
-      'localStorage.getItem','localStorage.setItem','localStorage.removeItem',
-      'require','module.exports',
-      // Array
-      'map','filter','reduce','forEach','find','some','every','includes','indexOf',
-      'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat',
-      'flat','flatMap','findIndex','findLast',
-      'Array.isArray','Array.from','Array.of',
-      // String
-      'split','replace','replaceAll','match','matchAll','trim','toUpperCase','toLowerCase',
-      'startsWith','endsWith','padStart','padEnd','substring','charAt','charCodeAt',
-      'String.fromCharCode','String.fromCodePoint',
-      // Object
-      'Object.keys','Object.values','Object.entries','Object.assign','Object.create',
-      'Object.freeze','Object.seal','Object.defineProperty','Object.getPrototypeOf',
-      // Date
-      'Date.now','Date.parse','Date.UTC',
-      '.toISOString','.toLocaleString','.toLocaleDateString','.toLocaleTimeString',
-      '.getTime','.getFullYear','.getMonth','.getDate','.getHours','.getMinutes','.getSeconds',
-      // Promise
-      'Promise.resolve','Promise.reject','Promise.all','Promise.race',
-      // Math
-      'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min','Math.abs',
-      // Global
-      'parseInt','parseFloat','isNaN','isFinite','Number','String','Boolean','Array','Object','Date',
-      // RegExp
-      'test','exec',
-      // DOM
-      'classList.add','classList.remove','classList.toggle','classList.contains',
-      'dataset','getAttribute','setAttribute','removeAttribute',
-      'appendChild','removeChild','insertBefore','createElement','createTextNode',
-      'textContent','innerHTML','innerText'
-    ];
+    // Standard built-in function calls (from generated whitelist)
+    const stdFns = (typeof STD_API !== 'undefined') ? STD_API : [];
     (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
       const name = m.replace(/\s*\($/, '').replace(/^\./, '');
-      if (stdFns.includes(name)) add(name + '()', 'core');
+      const bare = name.replace(/^\./, '');
+      if (stdFns.includes(name) || stdFns.includes(bare) || stdFns.includes('.' + bare)) {
+        add(name + '()', 'core');
+      }
     });
   }
 

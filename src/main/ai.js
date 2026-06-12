@@ -1,5 +1,7 @@
 const crypto = require('crypto');
+const path = require('path');
 const config = require('./config');
+const STD_API = require(path.join(__dirname, '../renderer/shared/js-std-api.json'));
 
 // ── In-memory cache (survives until process restart) ──────────────
 const cache = new Map();
@@ -221,28 +223,13 @@ function quickScanWordNames(code, language) {
     ].forEach(kw => {
       if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
     });
-    // Standard built-in function/method calls only
-    const stdFns = [
-      'fetch','querySelector','querySelectorAll','getElementById','addEventListener','removeEventListener',
-      'setTimeout','setInterval','clearTimeout','clearInterval',
-      'JSON.parse','JSON.stringify','console.log','console.error','console.warn',
-      'require','module.exports',
-      'map','filter','reduce','forEach','find','some','every','includes','indexOf',
-      'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat','flat','flatMap',
-      'Array.isArray','Array.from','Array.of',
-      'split','replace','replaceAll','trim','toUpperCase','toLowerCase','startsWith','endsWith',
-      'String.fromCharCode',
-      'Object.keys','Object.values','Object.entries','Object.assign','Object.create','Object.freeze',
-      'Date.now','Date.parse','Date.UTC',
-      '.toISOString','.toLocaleString','.toLocaleDateString','.getTime','.getFullYear','.getMonth','.getDate',
-      'Promise.resolve','Promise.all',
-      'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min',
-      'parseInt','parseFloat','isNaN','Number','Date',
-      'test','exec'
-    ];
+    // Standard built-in function/method calls (from generated whitelist)
     (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
       const n = m.replace(/\s*\($/, '').replace(/^\./, '');
-      if (stdFns.includes(n)) add(n + '()');
+      const bare = n.replace(/^\./, '');
+      if (STD_API.includes(n) || STD_API.includes(bare) || STD_API.includes('.' + bare)) {
+        add(n + '()');
+      }
     });
   }
 
