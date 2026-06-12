@@ -10,49 +10,53 @@
 <body>
   <div class="popup-card" id="popup">
 
-    <!-- Drag Handle -->
-    <div class="drag-bar"></div>
-
-    <!-- Layer 1: Code Header -->
-    <div class="code-header">
-      <span class="lang-tag" id="lang-tag">JS</span>
-      <span class="selected-code" id="selected-code" title="点击展开/收起"></span>
-      <button class="top-action" id="btn-bookmark" title="收藏">
-        <i data-lucide="star"></i>
-      </button>
-      <button class="top-action" id="btn-close" title="关闭">
-        <i data-lucide="x"></i>
-      </button>
+    <!-- Fixed Header: Drag + Code -->
+    <div class="popup-header-fixed">
+      <div class="drag-bar"></div>
+      <div class="code-header">
+        <span class="lang-tag" id="lang-tag">JS</span>
+        <span class="selected-code" id="selected-code" title="点击展开/收起"></span>
+        <button class="top-action" id="btn-bookmark" title="收藏">
+          <i data-lucide="star"></i>
+        </button>
+        <button class="top-action" id="btn-close" title="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- Layer 2: Summary -->
-    <div class="section" id="section-summary">
-      <div class="section-title"><i data-lucide="message-circle"></i> 概述</div>
-      <div class="skeleton" id="summary-skeleton"></div>
-      <div class="section-body" id="summary-text" style="display:none"></div>
-    </div>
+    <!-- Scrollable Body: Layers 2–5 -->
+    <div class="popup-body-scroll">
 
-    <!-- Layer 3: Detail -->
-    <div class="section" id="section-detail">
-      <div class="section-title"><i data-lucide="search"></i> 详解</div>
-      <div class="skeleton" id="detail-skeleton"></div>
-      <div class="section-body" id="detail-body" style="display:none"></div>
-    </div>
+      <!-- Layer 2: Summary -->
+      <div class="section" id="section-summary">
+        <div class="section-title"><i data-lucide="message-circle"></i> 概述</div>
+        <div class="skeleton" id="summary-skeleton"></div>
+        <div class="section-body" id="summary-text" style="display:none"></div>
+      </div>
 
-    <!-- Layer 4: Word Cards -->
-    <div class="section" id="section-words">
-      <div class="section-title"><i data-lucide="file-text"></i> 代码单词</div>
-      <div class="word-card-list" id="word-list"></div>
-    </div>
+      <!-- Layer 3: Detail -->
+      <div class="section" id="section-detail">
+        <div class="section-title"><i data-lucide="search"></i> 详解</div>
+        <div class="skeleton" id="detail-skeleton"></div>
+        <div class="section-body" id="detail-body" style="display:none"></div>
+      </div>
 
-    <!-- Layer 5: Parent Structure -->
-    <div class="section" id="section-parents">
-      <div class="section-title"><i data-lucide="git-branch"></i> 父级结构</div>
-      <div class="breadcrumb" id="breadcrumb"></div>
-      <span class="tree-sep"></span>
-      <div class="tree-list" id="tree-view"></div>
-    </div>
+      <!-- Layer 4: Word Cards -->
+      <div class="section" id="section-words">
+        <div class="section-title"><i data-lucide="file-text"></i> 代码命令</div>
+        <div class="word-card-list" id="word-list"></div>
+      </div>
 
+      <!-- Layer 5: Parent Structure -->
+      <div class="section" id="section-parents">
+        <div class="section-title"><i data-lucide="git-branch"></i> 父级结构</div>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <span class="tree-sep"></span>
+        <div class="tree-list" id="tree-view"></div>
+      </div>
+
+    </div>
   </div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>

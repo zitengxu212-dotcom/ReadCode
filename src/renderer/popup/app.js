@@ -180,19 +180,11 @@ function renderWords(words) {
         <span class="word-name ${impClass}">${escapeHtml(w.name)}</span>
         <span class="${hintClass}">${escapeHtml(hintDisplay)}</span>
       </div>
-      <button class="word-add" data-word-name="${escapeAttr(w.name)}" title="加入命令库">
+      <button class="word-add" data-word-name="${escapeAttr(w.name)}" title="加入命令库" onclick="event.stopPropagation();toggleWordCommand(this)">
         <i data-lucide="plus"></i>
       </button>
     </div>`;
   }).join('');
-
-  // Bind word-add buttons
-  container.querySelectorAll('.word-add').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      toggleWordCommand(this);
-    });
-  });
 
   // Render icons
   lucide.createIcons({
@@ -251,27 +243,32 @@ function quickScanWords(code, lang) {
 }
 
 function toggleWordCommand(btn) {
-  const isSaved = btn.classList.contains('saved');
-  const wordName = btn.getAttribute('data-word-name');
-  const card = btn.closest('.word-card');
-  const hintEl = card ? card.querySelector('.word-hint') : null;
-  const hint = hintEl ? hintEl.textContent.replace('AI 解释中...', '') : '';
+  try {
+    const isSaved = btn.classList.contains('saved');
+    const wordName = btn.getAttribute('data-word-name');
+    if (!wordName) return;
+    const card = btn.closest('.word-card');
+    const hintEl = card ? card.querySelector('.word-hint') : null;
+    const hint = hintEl ? hintEl.textContent.replace('AI 解释中...', '') : '';
 
-  if (isSaved) {
-    btn.classList.remove('saved');
-    btn.querySelector('i').setAttribute('data-lucide', 'plus');
-    btn.title = '加入命令库';
-    removeCommand(wordName);
-  } else {
-    btn.classList.add('saved');
-    btn.querySelector('i').setAttribute('data-lucide', 'check');
-    btn.title = '已加入命令库';
-    addWordToCommands(wordName, hint);
+    if (isSaved) {
+      btn.classList.remove('saved');
+      btn.querySelector('i').setAttribute('data-lucide', 'plus');
+      btn.title = '加入命令库';
+      removeCommand(wordName);
+    } else {
+      btn.classList.add('saved');
+      btn.querySelector('i').setAttribute('data-lucide', 'check');
+      btn.title = '已加入命令库';
+      addWordToCommands(wordName, hint);
+    }
+
+    lucide.createIcons({
+      attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+    });
+  } catch (e) {
+    console.log('[Popup] toggleWordCommand error:', e);
   }
-
-  lucide.createIcons({
-    attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
-  });
 }
 
 function addWordToCommands(name, hint) {
@@ -466,8 +463,9 @@ function generateUUID() {
   });
 }
 
-// ── Init Lucide ────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+// ── Init Lucide + Store ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  await initStore();
   lucide.createIcons({
     attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
   });

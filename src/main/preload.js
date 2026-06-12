@@ -8,5 +8,11 @@ contextBridge.exposeInMainWorld('readcode', {
   onAIResult: (callback) => {
     ipcRenderer.on('ai-result', (event, data) => callback(data));
   },
-  translateCode: (code, language) => ipcRenderer.invoke('translate-code', { code, language })
+  translateCode: (code, language) => ipcRenderer.invoke('translate-code', { code, language }),
+  // Shared state (main process is single source of truth)
+  getState: () => ipcRenderer.invoke('get-state'),
+  saveState: (state) => ipcRenderer.invoke('save-state', state),
+  onStateChanged: (callback) => {
+    ipcRenderer.on('state-changed', (event, state) => callback(state));
+  }
 });

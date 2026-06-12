@@ -1,24 +1,78 @@
 // ReadCode — Shared State Store
-// Included by both popup and main-window via <script> tag.
-// Handles localStorage persistence, v1→v2 migration, and cross-window polling.
+// Uses Electron IPC (main process) when available, falls back to localStorage.
 
 const STORE_KEY = 'readcode-state';
+let _state = null;
+let _ready = false;
 
-// ── Core: Load / Save ────────────────────────────────────────────
+// ── Init (call once on page load) ──────────────────────────────────
 
-function loadState() {
+async function initStore() {
+  if (window.readcode && window.readcode.getState) {
+    try {
+      _state = await window.readcode.getState();
+      // Migrate if needed
+      if (_state && !_state.version) {
+        _state = migrateV1toV2(_state);
+        await window.readcode.saveState(_state);
+      }
+      if (!_state || !_state.favorites) {
+        _state = initializeState();
+      }
+      _ready = true;
+      console.log('[Store] IPC ready —', _state.favorites.length, 'favorites');
+      return;
+    } catch (e) {
+      console.log('[Store] IPC failed, using localStorage:', e.message);
+    }
+  }
+  // Fallback: localStorage
+  _state = loadFromLocalStorage();
+  _ready = true;
+  console.log('[Store] localStorage ready —', _state.favorites.length, 'favorites');
+}
+
+// Listen for cross-window state changes from main process
+if (window.readcode && window.readcode.onStateChanged) {
+  window.readcode.onStateChanged((newState) => {
+    console.log('[Store] State changed by other window');
+    _state = newState;
+  });
+}
+
+// ── Core: Load / Save (synchronous after init) ────────────────────
+
+function getState() {
+  if (!_ready) {
+    // Emergency fallback: read directly
+    return loadFromLocalStorage();
+  }
+  return _state;
+}
+
+function saveState(state) {
+  if (state) {
+    state.version = 2;
+    _state = state;
+  }
+  // Persist via IPC to main process
+  if (window.readcode && window.readcode.saveState) {
+    window.readcode.saveState(JSON.parse(JSON.stringify(_state))).catch(() => {});
+  }
+  // Also write to localStorage for offline resilience
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(_state));
+  } catch (e) { /* ignore */ }
+}
+
+// ── localStorage fallback ─────────────────────────────────────────
+
+function loadFromLocalStorage() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return initializeState();
-
     const data = JSON.parse(raw);
-
-    // Migration: detect old format (no version field)
-    if (!data.version) {
-      return migrateV1toV2(data);
-    }
-
-    // Ensure all fields exist
+    if (!data.version) return migrateV1toV2(data);
     return {
       version: 2,
       favorites: data.favorites || [],
@@ -33,17 +87,7 @@ function loadState() {
       }
     };
   } catch (e) {
-    console.log('[Store] Load error:', e);
     return initializeState();
-  }
-}
-
-function saveState(state) {
-  try {
-    state.version = 2;
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.log('[Store] Save error:', e);
   }
 }
 
@@ -70,7 +114,6 @@ function initializeState() {
 function migrateV1toV2(v1) {
   const v2 = initializeState();
 
-  // Migrate favorites
   if (Array.isArray(v1.favorites)) {
     v2.favorites = v1.favorites.map(f => ({
       id: generateUUID(),
@@ -87,7 +130,6 @@ function migrateV1toV2(v1) {
     }));
   }
 
-  // Migrate history
   if (Array.isArray(v1.history)) {
     v2.history = v1.history.map(h => ({
       id: generateUUID(),
@@ -104,7 +146,6 @@ function migrateV1toV2(v1) {
     }));
   }
 
-  // Migrate stats
   if (v1.stats) {
     v2.stats.today = v1.stats.today || 0;
     v2.stats.total = v1.favorites ? v1.favorites.length : 0;
@@ -146,20 +187,9 @@ function generateUUID() {
 
 // ── Public API ────────────────────────────────────────────────────
 
-/**
- * Get the full state object.
- */
-function getState() {
-  return loadState();
-}
-
-/**
- * Add a favorite entry.
- */
 function addFavorite(fav) {
-  const state = loadState();
+  const state = getState();
   if (!fav.id) fav.id = generateUUID();
-  // Avoid duplicates by code prefix
   const codePrefix = (fav.code || '').slice(0, 80);
   if (!state.favorites.some(f => (f.code || '').slice(0, 80) === codePrefix)) {
     state.favorites.unshift(fav);
@@ -168,58 +198,40 @@ function addFavorite(fav) {
   saveState(state);
 }
 
-/**
- * Remove a favorite by id.
- */
 function removeFavorite(id) {
-  const state = loadState();
+  const state = getState();
   state.favorites = state.favorites.filter(f => f.id !== id);
   state.stats.total = state.favorites.length;
   saveState(state);
 }
 
-/**
- * Add a history entry.
- */
 function addHistory(entry) {
-  const state = loadState();
+  const state = getState();
   if (!entry.id) entry.id = generateUUID();
   state.history.unshift(entry);
-  // Keep last 200
   if (state.history.length > 200) state.history = state.history.slice(0, 200);
   saveState(state);
 }
 
-/**
- * Add a command to the library.
- */
 function addCommand(cmd) {
-  const state = loadState();
+  const state = getState();
   if (!cmd.id) cmd.id = generateUUID();
-  // Avoid dupes by word name
   if (!state.commands.some(c => c.word === cmd.word)) {
     state.commands.push(cmd);
   }
   saveState(state);
 }
 
-/**
- * Remove a command from the library.
- */
 function removeCommand(word) {
-  const state = loadState();
+  const state = getState();
   state.commands = state.commands.filter(c => c.word !== word);
   saveState(state);
 }
 
-/**
- * Update stats after a view.
- */
 function recordView(language, words) {
-  const state = loadState();
+  const state = getState();
   state.stats.today = (state.stats.today || 0) + 1;
 
-  // Word frequency
   if (words && words.length) {
     words.forEach(w => {
       const name = w.name || w;
@@ -227,23 +239,18 @@ function recordView(language, words) {
     });
   }
 
-  // Language distribution
   if (language) {
     state.stats.languageDistribution[language] = (state.stats.languageDistribution[language] || 0) + 1;
   }
 
-  // Daily history
   const today = new Date().toISOString().slice(0, 10);
   state.stats.dailyHistory[today] = (state.stats.dailyHistory[today] || 0) + 1;
 
   saveState(state);
 }
 
-/**
- * Compute top N words from frequency stats.
- */
 function getTopWords(n = 5) {
-  const state = loadState();
+  const state = getState();
   const freq = state.stats.wordFrequency || {};
   return Object.entries(freq)
     .sort((a, b) => b[1] - a[1])
@@ -251,13 +258,8 @@ function getTopWords(n = 5) {
     .map(([name, count]) => ({ name, count }));
 }
 
-/**
- * Get today's view count.
- */
 function getTodayViews() {
-  const state = loadState();
+  const state = getState();
   const today = new Date().toISOString().slice(0, 10);
   return (state.stats.dailyHistory || {})[today] || 0;
 }
-
-console.log('[Store] Loaded —', getState().favorites.length, 'favorites,', getState().commands.length, 'commands');

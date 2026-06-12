@@ -6,12 +6,21 @@ let commandLibrary = {};
 let currentDetailId = null;
 
 // ── Init ───────────────────────────────────────────────────────────
-function init() {
+async function init() {
+  await initStore();
   state = getState();
   loadCommandLibrary();
   attachEvents();
   renderAll();
-  startPolling();
+  // Listen for cross-window state changes (replaces polling)
+  if (window.readcode && window.readcode.onStateChanged) {
+    window.readcode.onStateChanged((newState) => {
+      console.log('[App] State updated from other window');
+      state = newState;
+      refreshPanel(activePanel);
+      renderHotStats();
+    });
+  }
 }
 
 // ── Command Library Load ───────────────────────────────────────────
@@ -451,20 +460,7 @@ function escapeAttr(str) {
   return (str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
-// ── Cross-window Polling ───────────────────────────────────────────
-let pollHash = '';
-function startPolling() {
-  setInterval(() => {
-    const newState = getState();
-    const hash = newState.favorites.length + '|' + newState.commands.length + '|' + newState.history.length;
-    if (hash !== pollHash) {
-      pollHash = hash;
-      state = newState;
-      refreshPanel(activePanel);
-      renderHotStats();
-    }
-  }, 1500);
-}
+// Cross-window sync handled by main process IPC (see init())
 
 // ── Init Lucide + App ──────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {

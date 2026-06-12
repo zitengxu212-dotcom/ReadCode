@@ -1,6 +1,7 @@
 const electron = require('electron');
 const { app, BrowserWindow, ipcMain } = electron;
 const path = require('path');
+const fs = require('fs');
 const { startServer, stopServer } = require('../server/server');
 const { analyzeSelection, analyzeCodeString } = require('./ast');
 const { explainCode } = require('./ai');
@@ -11,6 +12,36 @@ let lastPopupX = null;
 let lastPopupY = null;
 
 const HTTP_PORT = 9527;
+
+// ── Shared State (main process is the single source of truth) ──────
+const STATE_PATH = path.join(app.getPath('userData'), 'readcode-state.json');
+let appState = { version: 2, favorites: [], history: [], commands: [], stats: { today: 0, total: 0, wordFrequency: {}, languageDistribution: {}, dailyHistory: {} } };
+
+function loadAppState() {
+  try {
+    if (fs.existsSync(STATE_PATH)) {
+      appState = JSON.parse(fs.readFileSync(STATE_PATH, 'utf-8'));
+    }
+  } catch (e) { /* keep default */ }
+  return appState;
+}
+
+function saveAppState(newState) {
+  if (newState) appState = newState;
+  try {
+    fs.writeFileSync(STATE_PATH, JSON.stringify(appState, null, 2), 'utf-8');
+  } catch (e) { console.log('[State] Write error:', e.message); }
+  // Broadcast to all windows
+  const payload = JSON.parse(JSON.stringify(appState));
+  [knowledgeWindow, popupWindow].forEach(win => {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('state-changed', payload);
+    }
+  });
+}
+
+// Load persisted state on startup
+loadAppState();
 
 function createKnowledgeWindow() {
   knowledgeWindow = new BrowserWindow({
@@ -151,9 +182,17 @@ ipcMain.handle('translate-code', async (event, { code, language }) => {
   }
 });
 
+// IPC: Shared state
+ipcMain.handle('get-state', () => appState);
+ipcMain.handle('save-state', (event, newState) => {
+  saveAppState(newState);
+  return appState;
+});
+
 // App lifecycle
 app.whenReady().then(() => {
   ipcMain.handle('get-port', () => HTTP_PORT);
+  loadAppState();
   createKnowledgeWindow();
   startServer(HTTP_PORT, handleExplainRequest);
 });
