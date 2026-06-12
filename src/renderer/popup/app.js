@@ -3,6 +3,73 @@
 let codeData = null;
 let isFaved = false;
 
+// ── Wordbank ─────────────────────────────────────────────────────────
+let premiumLib = {};       // command-library.json (keyed by lang -> name -> entry)
+let skeletonIndex = new Map(); // "lang:name" -> entry
+
+async function loadWordbank() {
+  try {
+    const [premResp, skelResp] = await Promise.all([
+      fetch('../shared/command-library.json'),
+      fetch('../shared/wordbank-skeleton.json')
+    ]);
+    premiumLib = await premResp.json();
+    const skeleton = await skelResp.json();
+
+    // Index skeleton: only items with definition filled
+    for (const lang of ['js', 'css', 'html', 'py']) {
+      const items = skeleton[lang] || [];
+      for (const item of items) {
+        if (item.definition) {
+          const key = `${lang}:${item.name}`;
+          if (!skeletonIndex.has(key)) skeletonIndex.set(key, item);
+        }
+      }
+    }
+    console.log('[Wordbank] Loaded: premium', Object.values(premiumLib).reduce((s,l)=>s+Object.keys(l).length,0),
+                'skeleton indexed:', skeletonIndex.size);
+  } catch (e) {
+    console.log('[Wordbank] Load error:', e.message);
+  }
+}
+
+/**
+ * Look up a word in the wordbank (premium first, then skeleton).
+ * @param {string} name  - scanned word name (e.g. "filter()", ".then()", "await", "<div>")
+ * @param {string} language - "js" | "ts" | "py" | "html" | "css"
+ * @returns {object|null} wordbank entry or null
+ */
+function lookupWord(name, language) {
+  if (!name) return null;
+
+  // Normalize: strip () suffix and leading dot
+  let base = name.replace(/\(\)$/g, '').replace(/^\./, '');
+  // Also try without template params: split() -> split
+  const baseNoParams = base;
+
+  const lang = language === 'ts' ? 'js' : language; // TS maps to JS wordbank
+
+  // 1. Premium library — try multiple key formats
+  const premLang = premiumLib[lang];
+  if (premLang) {
+    if (premLang[name]) return premLang[name];                 // "filter()"
+    if (premLang[base]) return premLang[base];                 // "filter"
+    if (premLang[base + '()']) return premLang[base + '()'];   // "filter()"
+    // Try with dot prefix for methods
+    if (premLang['.' + base]) return premLang['.' + base];
+    if (premLang['.' + base + '()']) return premLang['.' + base + '()'];
+  }
+
+  // 2. Skeleton index — look up by name
+  const skKey = `${lang}:${baseNoParams}`;
+  if (skeletonIndex.has(skKey)) return skeletonIndex.get(skKey);
+
+  // Try with () appended
+  if (skeletonIndex.has(`${lang}:${baseNoParams}()`)) return skeletonIndex.get(`${lang}:${baseNoParams}()`);
+
+  return null;
+}
+
 // ── Close ──────────────────────────────────────────────────────────
 document.getElementById('btn-close').addEventListener('click', () => {
   window.close();
@@ -169,27 +236,73 @@ function renderWords(words) {
     return;
   }
 
-  container.innerHTML = words.map((w, i) => {
-    const impClass = w.importance || 'helper';
-    const hintText = w.hint || '';
-    const hintClass = hintText ? 'word-hint' : 'word-hint loading';
-    const hintDisplay = hintText || 'AI 解释中...';
+  // Enrich each word with wordbank data
+  const lang = codeData ? getLangFromPath(codeData.filePath || '', codeData.language) : 'js';
+  const enriched = words.map(w => {
+    const wb = lookupWord(w.name, lang);
+    return { ...w, wordbank: wb };
+  });
 
-    return `<div class="word-card" data-word-index="${i}">
-      <div class="word-info">
-        <span class="word-name ${impClass}">${escapeHtml(w.name)}</span>
-        <span class="${hintClass}">${escapeHtml(hintDisplay)}</span>
-      </div>
-      <button class="word-add" data-word-name="${escapeAttr(w.name)}" title="加入命令库" onclick="event.stopPropagation();toggleWordCommand(this)">
-        <i data-lucide="plus"></i>
-      </button>
-    </div>`;
+  // Separate: wordbank hits first, then AI-only words
+  const withBank = enriched.filter(w => w.wordbank);
+  const withoutBank = enriched.filter(w => !w.wordbank);
+  const sorted = [...withBank, ...withoutBank];
+
+  container.innerHTML = sorted.map((w, i) => {
+    const wb = w.wordbank;
+    const impClass = w.importance || 'helper';
+
+    if (wb) {
+      // Wordbank hit — rich card
+      const defText = wb.definition || '';
+      const hasDetail = wb.analogy || wb.template || wb.example;
+
+      return `<div class="word-card has-wordbank" data-word-name="${escapeAttr(w.name)}" onclick="toggleWordDetail(this)" title="点击查看详情">
+        <div class="word-info">
+          <span class="word-name ${impClass}">${escapeHtml(w.name)}</span>
+          <span class="word-hint">${escapeHtml(defText)}</span>
+        </div>
+        <div class="word-detail" style="display:none">
+          ${wb.analogy ? `<div class="word-detail-row"><span class="content-subtitle">就像</span>${escapeHtml(wb.analogy.replace(/^就像：/, ''))}</div>` : ''}
+          ${wb.scenario ? `<div class="word-detail-row"><span class="content-subtitle">用在</span>${escapeHtml(wb.scenario.replace(/^用在：/, ''))}</div>` : ''}
+          ${wb.template ? `<div class="word-detail-code"><code>${escapeHtml(wb.template)}</code></div>` : ''}
+          ${wb.example ? `<div class="word-detail-code"><code>${escapeHtml(wb.example)}</code></div>` : ''}
+          ${wb.related && wb.related.length ? `<div class="word-detail-related">${wb.related.map(r => `<span class="related-tag">${escapeHtml(r)}</span>`).join('')}</div>` : ''}
+        </div>
+        <button class="word-add" data-word-name="${escapeAttr(w.name)}" title="加入命令库" onclick="event.stopPropagation();toggleWordCommand(this, true)">
+          <i data-lucide="plus"></i>
+        </button>
+      </div>`;
+    } else {
+      // No wordbank — existing simple card
+      const hintText = w.hint || '';
+      const hintClass = hintText ? 'word-hint' : 'word-hint loading';
+      const hintDisplay = hintText || 'AI 解释中...';
+
+      return `<div class="word-card" data-word-name="${escapeAttr(w.name)}">
+        <div class="word-info">
+          <span class="word-name ${impClass}">${escapeHtml(w.name)}</span>
+          <span class="${hintClass}">${escapeHtml(hintDisplay)}</span>
+        </div>
+        <button class="word-add" data-word-name="${escapeAttr(w.name)}" title="加入命令库" onclick="event.stopPropagation();toggleWordCommand(this, false)">
+          <i data-lucide="plus"></i>
+        </button>
+      </div>`;
+    }
   }).join('');
 
   // Render icons
   lucide.createIcons({
     attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
   });
+}
+
+function toggleWordDetail(card) {
+  const detail = card.querySelector('.word-detail');
+  if (!detail) return;
+  const isOpen = detail.style.display !== 'none';
+  detail.style.display = isOpen ? 'none' : '';
+  card.classList.toggle('expanded', !isOpen);
 }
 
 /**
@@ -242,14 +355,12 @@ function quickScanWords(code, lang) {
   return words.slice(0, 6);
 }
 
-function toggleWordCommand(btn) {
+function toggleWordCommand(btn, hasWordbank) {
   try {
     const isSaved = btn.classList.contains('saved');
     const wordName = btn.getAttribute('data-word-name');
     if (!wordName) return;
     const card = btn.closest('.word-card');
-    const hintEl = card ? card.querySelector('.word-hint') : null;
-    const hint = hintEl ? hintEl.textContent.replace('AI 解释中...', '') : '';
 
     if (isSaved) {
       btn.classList.remove('saved');
@@ -260,7 +371,12 @@ function toggleWordCommand(btn) {
       btn.classList.add('saved');
       btn.querySelector('i').setAttribute('data-lucide', 'check');
       btn.title = '已加入命令库';
-      addWordToCommands(wordName, hint);
+
+      // Get wordbank data if available
+      const lang = codeData ? getLangFromPath(codeData.filePath || '', codeData.language) : 'js';
+      const wb = hasWordbank ? lookupWord(wordName, lang) : null;
+
+      addWordToCommands(wordName, lang, wb);
     }
 
     lucide.createIcons({
@@ -271,20 +387,19 @@ function toggleWordCommand(btn) {
   }
 }
 
-function addWordToCommands(name, hint) {
-  const lang = codeData ? getLangFromPath(codeData.filePath || '', codeData.language) : 'js';
+function addWordToCommands(name, lang, wb) {
   addCommand({
     word: name,
     language: lang,
-    hint: hint || '',
+    hint: wb ? (wb.definition || '') : '',
     importance: 'helper',
-    definition: '',
-    analogy: '',
-    scenario: '',
-    template: '',
-    example: '',
+    definition: wb ? (wb.definition || '') : '',
+    analogy: wb ? (wb.analogy || '') : '',
+    scenario: wb ? (wb.scenario || '') : '',
+    template: wb ? (wb.template || '') : '',
+    example: wb ? (wb.example || '') : '',
     exampleSrc: '',
-    related: [],
+    related: wb ? (wb.related || []) : [],
     addedAt: new Date().toISOString(),
     sourceFile: codeData ? codeData.filePath || '' : ''
   });
@@ -463,8 +578,9 @@ function generateUUID() {
   });
 }
 
-// ── Init Lucide + Store ──────────────────────────────────────────────
+// ── Init Lucide + Store + Wordbank ────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  await loadWordbank();
   await initStore();
   lucide.createIcons({
     attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
