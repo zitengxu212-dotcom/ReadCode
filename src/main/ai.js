@@ -189,6 +189,16 @@ function quickScanWordNames(code, language) {
     });
   } else if (language && (language.toLowerCase().includes('html'))) {
     (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>'));
+    // class values
+    (line.match(/class\s*=\s*"([^"]+)"/g) || []).forEach(m => {
+      const v = m.match(/"([^"]+)"/)[1];
+      v.split(' ').forEach(c => { if (c) add('.' + c); });
+    });
+    // id values
+    (line.match(/id\s*=\s*"([^"]+)"/g) || []).forEach(m => {
+      const v = m.match(/"([^"]+)"/)[1];
+      if (v) add('#' + v);
+    });
   } else if (language && (language.toLowerCase().includes('css'))) {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
   } else {

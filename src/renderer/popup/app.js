@@ -332,7 +332,18 @@ function quickScanWords(code, lang) {
       if (!/^(def|class|if|for|while|with|return)$/.test(name.replace('()',''))) add(name, 'core');
     });
   } else if (lang === 'html') {
+    // Tag names
     (line.match(/<\/?(\w+)/g) || []).forEach(t => add('<' + t.replace(/[<\/]/g, '') + '>', 'core'));
+    // class values
+    (line.match(/class\s*=\s*"([^"]+)"/g) || []).forEach(m => {
+      const v = m.match(/"([^"]+)"/)[1];
+      v.split(' ').forEach(c => { if (c && !/^[a-z]/i.test(c) === false) add('.' + c, 'helper'); });
+    });
+    // id values
+    (line.match(/id\s*=\s*"([^"]+)"/g) || []).forEach(m => {
+      const v = m.match(/"([^"]+)"/)[1];
+      if (v) add('#' + v, 'helper');
+    });
   } else if (lang === 'css') {
     (line.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
   } else {
