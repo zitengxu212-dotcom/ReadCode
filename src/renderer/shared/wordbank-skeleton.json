@@ -43,7 +43,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/concat"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/concat",
+      "definition": "合并两个或多个数组，返回全新数组。就像把两摞扑克牌洗在一起，原来的牌堆不变。",
+      "analogy": "就像：两班合并出游——把 A 班名单和 B 班名单拼成一张大名单，原名单各自保留。",
+      "scenario": "用在：拼接多个数据源、追加批量数据、合并不同查询结果。",
+      "template": "const combined = arr1.concat(arr2, arr3)\n// 也可用 [...arr1, ...arr2]",
+      "example": "const allUsers = admins.concat(regularUsers)",
+      "related": [
+        "slice",
+        "push",
+        "flat"
+      ]
     },
     {
       "language": "js",
@@ -51,7 +61,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/copyWithin"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/copyWithin",
+      "definition": "把数组内一段元素复制到另一位置，不改变数组长度。就像在一排人中把前三个换到中间去。",
+      "analogy": "就像：剪切粘贴——在同一个文档内部把一段文字（某段数组元素）移到另一个位置，文本总长度不变。",
+      "scenario": "用在：数组内部移位、覆盖指定区域。较冷门，大多场景用 slice+splice 替代。",
+      "template": "arr.copyWithin(target, start, end)\n// 把 [start,end) 复制到 target 开始的位置",
+      "example": "[1,2,3,4,5].copyWithin(0, 3) // [4,5,3,4,5]",
+      "related": [
+        "splice",
+        "slice",
+        "fill"
+      ]
     },
     {
       "language": "js",
@@ -59,7 +79,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/entries"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/entries",
+      "definition": "返回数组的 [索引, 值] 迭代器。就像给每个座位号和对应的人编成一个列表。",
+      "analogy": "就像：座位表——1号位张三、2号位李四...，entries 一次性给你所有「座位号+人名」的配对。",
+      "scenario": "用在：需要同时获取索引和值的 for...of 循环，或把数组转成 [index, value] 结构。",
+      "template": "for (const [index, value] of arr.entries()) {\n  console.log(index, value)\n}",
+      "example": "for (const [i, task] of tasks.entries()) { /* i 是索引 */ }",
+      "related": [
+        "keys",
+        "values",
+        "forEach",
+        "Object.entries"
+      ]
     },
     {
       "language": "js",
@@ -67,7 +98,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/every"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/every",
+      "definition": "判断数组中是否所有元素都满足条件。就像问「全班都及格了吗？」——有一个不及格就是 false。",
+      "analogy": "就像：体检——所有人都要过关，有一个指标不合格就算不通过。",
+      "scenario": "用在：表单全字段验证、检查列表是否全部满足条件、数据完整性校验。",
+      "template": "const allMatch = arr.every(item => {\n  return /* 条件 */\n})",
+      "example": "const allDone = tasks.every(t => t.completed)",
+      "related": [
+        "some",
+        "filter",
+        "find"
+      ]
     },
     {
       "language": "js",
@@ -75,7 +116,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/fill",
+      "definition": "用固定值填充数组的全部或部分位置。就像用油漆刷子把一段格子全涂成同一个颜色。",
+      "analogy": "就像：复印机——用同一页内容（给定值）填满所有需要的页数。",
+      "scenario": "用在：初始化数组（如创建全是 0 的数组）、重置数据、批量赋默认值。",
+      "template": "arr.fill(value, 起始索引, 结束索引)\n// 含起始不含结束；省略起止则填充全部",
+      "example": "new Array(5).fill(0) // [0,0,0,0,0]",
+      "related": [
+        "from",
+        "map",
+        "splice"
+      ]
     },
     {
       "language": "js",
@@ -83,7 +134,19 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter",
+      "definition": "筛选数组中满足条件的元素。就像筛子——放一把沙子，漏出来的只有符合大小的颗粒。",
+      "analogy": "就像：考试及格线——全班成绩里，只挑出 60 分以上的，不及格的被过滤掉。",
+      "scenario": "用在：从列表中选出满足特定条件的项，比如选出所有已完成待办、筛选成年用户。",
+      "template": "const filtered = arr.filter(item => {\n  return /* 条件：true 保留，false 丢弃 */\n})",
+      "example": "const adults = people.filter(p => p.age >= 18)",
+      "related": [
+        "map",
+        "reduce",
+        "find",
+        "some",
+        "every"
+      ]
     },
     {
       "language": "js",
@@ -91,7 +154,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/find",
+      "definition": "找到数组中第一个满足条件的元素。就像在一排人中找第一个穿红衣服的——找到就停。",
+      "analogy": "就像：在一摞试卷里翻找——找到第一份及格的（条件匹配），就抽出来不继续翻了。",
+      "scenario": "用在：根据 ID 查找单个对象、搜索第一个匹配项。注意只返回第一个，不返回全部。",
+      "template": "const found = arr.find(item => {\n  return /* 条件 */\n})",
+      "example": "const user = users.find(u => u.id === 42)",
+      "related": [
+        "filter",
+        "findIndex",
+        "findLast",
+        "some"
+      ]
     },
     {
       "language": "js",
@@ -99,7 +173,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex",
+      "definition": "找到第一个满足条件的元素的位置（索引）。就像查门牌号——告诉你那个人住第几间。",
+      "analogy": "就像：在书架上找某本书——findIndex 告诉你它在第几个位置，而不是把书拿给你。",
+      "scenario": "用在：需要知道元素在数组中的位置而非元素本身时，比如更新或删除特定位置的数据。",
+      "template": "const idx = arr.findIndex(item => {\n  return /* 条件 */\n})",
+      "example": "const idx = tasks.findIndex(t => t.id === 42)",
+      "related": [
+        "find",
+        "indexOf",
+        "findLastIndex"
+      ]
     },
     {
       "language": "js",
@@ -107,7 +191,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findLast"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findLast",
+      "definition": "从数组末尾向前找第一个满足条件的元素。就像从最新消息往前翻，找第一条符合条件的。",
+      "analogy": "就像：翻聊天记录——从最后一条往上翻，找到对方最后说的那句话。",
+      "scenario": "用在：找最后一次出现的匹配项、获取最新的匹配记录。",
+      "template": "const found = arr.findLast(item => {\n  return /* 条件 */\n})",
+      "example": "const lastMsg = messages.findLast(m => m.from === \"Alice\")",
+      "related": [
+        "find",
+        "findLastIndex",
+        "filter"
+      ]
     },
     {
       "language": "js",
@@ -115,7 +209,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex",
+      "definition": "找到最后一个满足条件的元素的索引。就像从队尾往前找，看最后一个红衣服的人站第几个。",
+      "analogy": "就像：查看最后一条物流更新在第几行——从下往上找第一个匹配记录的位置。",
+      "scenario": "用在：定位最后一条匹配记录的索引，用于后续截取或标记。",
+      "template": "const idx = arr.findLastIndex(item => {\n  return /* 条件 */\n})",
+      "example": "const lastDone = tasks.findLastIndex(t => t.completed)",
+      "related": [
+        "findLast",
+        "findIndex",
+        "lastIndexOf"
+      ]
     },
     {
       "language": "js",
@@ -123,7 +227,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/flat",
+      "definition": "将嵌套数组「拍平」成一层。就像把叠起来的毯子展开——原来折在里面的一层也露出来了。",
+      "analogy": "就像：拆俄罗斯套娃——把里面套着的小数组全拿出来，摆成一排。默认只拆一层。",
+      "scenario": "用在：处理 API 返回的嵌套数据、合并多个子列表、简化多层数组结构。",
+      "template": "const flatArr = nestedArr.flat(深度)\n// 默认深度 1，Infinity 则全部拍平",
+      "example": "const all = [[1,2],[3,4]].flat() // [1,2,3,4]",
+      "related": [
+        "flatMap",
+        "concat",
+        "map"
+      ]
     },
     {
       "language": "js",
@@ -131,7 +245,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap",
+      "definition": "先 map 每个元素，再将结果拍平一层。相当于 map + flat(1) 二合一。",
+      "analogy": "就像：给每个人发购物清单让他们去买——每人买回来一堆东西（map），最后把所有东西倒到一个大袋子里（flat）。",
+      "scenario": "用在：一对多映射（一个输入产生多个输出，最后合并成一个大数组）。",
+      "template": "const result = arr.flatMap(item => {\n  return /* 返回一个数组，会被拍平 */\n})",
+      "example": "const words = lines.flatMap(line => line.split(\" \"))",
+      "related": [
+        "map",
+        "flat",
+        "concat"
+      ]
     },
     {
       "language": "js",
@@ -139,7 +263,16 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach",
+      "definition": "遍历数组每个元素并执行操作，不返回新数组。就像点名——逐个叫名字，但不产生新名单。",
+      "analogy": "就像：快递员挨家挨户送包裹——每户都送到（执行操作），但送完就完了，不产生新包裹列表。",
+      "scenario": "用在：只需要对每个元素执行副作用（打印、存数据库、更新 DOM）而不需要返回新数组时。",
+      "template": "arr.forEach((item, index) => {\n  console.log(index, item)\n})",
+      "example": "users.forEach(u => sendEmail(u.email))",
+      "related": [
+        "map",
+        "for...of"
+      ]
     },
     {
       "language": "js",
@@ -147,7 +280,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/from"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/from",
+      "definition": "把类数组或可迭代对象转成真正的数组。就像把一群人登记到正式名册上——之前散落各处，现在统一管理。",
+      "analogy": "就像：把便利贴收集起来，钉成一本册子——原来分散的 NodeList、Set、字符串，变成统一可操作的数组。",
+      "scenario": "用在：把 DOM 选择器结果（NodeList）、Set、Map、字符串转成数组以便使用 map/filter 等方法。",
+      "template": "const arr = Array.from(arrayLike, item => {\n  return /* 可选：对每个元素做映射 */\n})",
+      "example": "const btnArray = Array.from(document.querySelectorAll(\"button\"))",
+      "related": [
+        "map",
+        "fill",
+        "Array"
+      ]
     },
     {
       "language": "js",
@@ -163,7 +306,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/includes"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/includes",
+      "definition": "判断数组是否包含某个值，返回 true/false。就像问「名单里有张三吗？」——有就是有，没有就是没有。",
+      "analogy": "就像：查公交卡余额够不够坐车——够就是够，不够就是不够，简单明了。",
+      "scenario": "用在：检查权限列表、判断用户是否在名单中、条件判断前先确认元素是否存在。",
+      "template": "if (arr.includes(value)) {\n  // 存在时的处理\n}",
+      "example": "const hasAdmin = roles.includes('admin')",
+      "related": [
+        "indexOf",
+        "some",
+        "find"
+      ]
     },
     {
       "language": "js",
@@ -171,7 +324,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf",
+      "definition": "查找某个值在数组中首次出现的位置，找不到返回 -1。就像在一排人中数「第几个是张三」。",
+      "analogy": "就像：在歌单里找某首歌排第几首——找到返回序号，没有这首歌就返回 -1。",
+      "scenario": "用在：判断元素是否存在（!== -1）、定位元素位置。简单值用 indexOf，对象数组用 findIndex。",
+      "template": "const pos = arr.indexOf(value)\nif (pos !== -1) { /* 找到了 */ }",
+      "example": "const pos = colors.indexOf('red')",
+      "related": [
+        "includes",
+        "findIndex",
+        "lastIndexOf"
+      ]
     },
     {
       "language": "js",
@@ -187,7 +350,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/join"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/join",
+      "definition": "把数组所有元素连成一个字符串，可指定分隔符。就像用线把珠子串成一条项链。",
+      "analogy": "就像：写清单——苹果、香蕉、橘子用顿号连起来，变成「苹果、香蕉、橘子」一句话。",
+      "scenario": "用在：生成 CSV、构建 URL 路径（path.join）、把关键词转成逗号分隔的字符串。",
+      "template": "const str = arr.join(分隔符)\n// 默认用逗号，传 \"\" 则直接拼接",
+      "example": "const csv = headers.join(',')",
+      "related": [
+        "split",
+        "toString",
+        "concat"
+      ]
     },
     {
       "language": "js",
@@ -195,7 +368,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/keys"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/keys",
+      "definition": "返回数组索引的迭代器（0, 1, 2...）。就像给每个位置编号——第0号、第1号、第2号...",
+      "analogy": "就像：电影院座位号——不管座位上坐的是谁，keys 只关心座位编号：一排1号、一排2号...",
+      "scenario": "用在：遍历数组索引、检查稀疏数组有哪些有效索引。通常更常用 forEach 或 entries。",
+      "template": "for (const index of arr.keys()) {\n  console.log(index)\n}",
+      "example": "const indices = [...arr.keys()] // [0, 1, 2, ...]",
+      "related": [
+        "entries",
+        "values",
+        "forEach"
+      ]
     },
     {
       "language": "js",
@@ -203,7 +386,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf",
+      "definition": "从数组末尾向前搜索，返回匹配元素的最后位置。就像从队尾开始找最后一个红衣服的人。",
+      "analogy": "就像：倒查监控——从最新（队尾）往前翻，找最后一个匹配记录。",
+      "scenario": "用在：查找最后一次出现的位置、去重时保留最后出现的元素。",
+      "template": "const pos = arr.lastIndexOf(value)\n// 从末尾向前搜索，找不到返回 -1",
+      "example": "const lastRed = items.lastIndexOf('red')",
+      "related": [
+        "indexOf",
+        "findLastIndex",
+        "includes"
+      ]
     },
     {
       "language": "js",
@@ -211,7 +404,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/length"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/length",
+      "definition": "数组的元素个数。就像数一数队伍里有几个人——点一下就有答案。",
+      "analogy": "就像：购物小票上的件数——告诉你一共买了多少样东西。",
+      "scenario": "用在：循环遍历、判断数组是否为空（arr.length === 0）、截断数组（设置 length 可删除尾部元素）。",
+      "template": "const count = arr.length\nif (arr.length === 0) { /* 空数组 */ }",
+      "example": "for (let i = 0; i < items.length; i++) { ... }",
+      "related": [
+        "push",
+        "pop",
+        "forEach"
+      ]
     },
     {
       "language": "js",
@@ -219,7 +422,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+      "definition": "对数组每个元素做同样处理，返回新数组。就像流水线加工站——每个零件经过都做相同操作。",
+      "analogy": "就像：给全班每人发一本书——拿名单逐个发，发完你有了「已发书的人」列表。",
+      "scenario": "用在：需要对列表中每个元素做变换时，比如给所有价格加税、把所有名字转大写。",
+      "template": "const newArr = arr.map(item => {\n  return /* 对 item 做变换 */\n})",
+      "example": "const names = users.map(u => u.name.toUpperCase())",
+      "related": [
+        "filter",
+        "reduce",
+        "forEach",
+        "flatMap"
+      ]
     },
     {
       "language": "js",
@@ -235,7 +449,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/pop",
+      "definition": "移除并返回数组最后一个元素。就像从一摞书顶上拿走最上面那本。",
+      "analogy": "就像：吃薯片——从袋子最上面拿一片出来，袋子里的薯片就少一片。",
+      "scenario": "用在：撤销上一步操作（栈结构）、逐个处理并移除元素、实现后退功能。",
+      "template": "const lastItem = arr.pop()\n// lastItem 是被移除的元素，原数组变短了",
+      "example": "const lastStep = history.pop()",
+      "related": [
+        "push",
+        "shift",
+        "splice",
+        "slice"
+      ]
     },
     {
       "language": "js",
@@ -243,7 +468,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+      "definition": "在数组末尾添加一个或多个元素。就像排队——新人从队尾加入。",
+      "analogy": "就像：往购物车里加商品——每加一件，购物车列表末尾就多一条。",
+      "scenario": "用在：动态收集数据（如用户操作日志）、构建结果列表、逐条追加内容。",
+      "template": "arr.push(newItem)\narr.push(item1, item2, item3)",
+      "example": "history.push(currentPage)",
+      "related": [
+        "pop",
+        "unshift",
+        "shift",
+        "splice"
+      ]
     },
     {
       "language": "js",
@@ -251,7 +487,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce",
+      "definition": "把数组中所有元素聚合成一个值。就像收银员逐件扫码——所有商品扫完得到一个总价。",
+      "analogy": "就像：滚雪球——从一个小雪球开始，每滚一圈粘上更多雪（累加），越滚越大。",
+      "scenario": "用在：求和、求积、扁平化数组、统计数量、按条件分组等需要「汇总」的场景。",
+      "template": "const result = arr.reduce((累计值, 当前项) => {\n  return /* 返回新的累计值 */\n}, 初始值)",
+      "example": "const total = prices.reduce((sum, p) => sum + p, 0)",
+      "related": [
+        "map",
+        "filter",
+        "reduceRight",
+        "forEach"
+      ]
     },
     {
       "language": "js",
@@ -259,7 +506,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight",
+      "definition": "reduce 的从右到左版本——从数组末尾向前聚合。就像从最后一页开始往前翻，边翻边做笔记。",
+      "analogy": "就像：倒着念诗——从最后一句念到第一句，每念一句加一个感想（累加）。",
+      "scenario": "用在：需从右到左处理顺序（如数学运算优先级）、反向组合函数（compose）。",
+      "template": "const result = arr.reduceRight((acc, item) => {\n  return /* 新累加值 */\n}, 初始值)",
+      "example": "const compose = (...fns) => x => fns.reduceRight((v, f) => f(v), x)",
+      "related": [
+        "reduce",
+        "reverse",
+        "map"
+      ]
     },
     {
       "language": "js",
@@ -267,7 +524,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse",
+      "definition": "反转数组顺序，会修改原数组。就像把一列队伍从头到尾反过来站。",
+      "analogy": "就像：倒放视频——最后一个画面变成第一个，整个顺序完全颠倒。",
+      "scenario": "用在：反转排序结果、倒序展示列表（如最新评论在前）、处理回文判断。",
+      "template": "arr.reverse()\n// 会修改原数组！要保留原数组先 slice()",
+      "example": "const reversed = [...original].reverse()",
+      "related": [
+        "sort",
+        "toReversed",
+        "slice"
+      ]
     },
     {
       "language": "js",
@@ -275,7 +542,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/shift"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/shift",
+      "definition": "移除并返回数组第一个元素，后续元素全部前移。就像排队第一人办完事离开，队伍往前挪。",
+      "analogy": "就像：打印机出纸——第一张纸先出来（shift），后面的纸都往前移一位。",
+      "scenario": "用在：队列处理（先进先出）、逐个消费数据、轮询任务列表。",
+      "template": "const firstItem = arr.shift()\n// firstItem 是原来的 arr[0]，原数组变短",
+      "example": "const nextTask = queue.shift()",
+      "related": [
+        "pop",
+        "unshift",
+        "push",
+        "splice"
+      ]
     },
     {
       "language": "js",
@@ -283,7 +561,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/slice",
+      "definition": "从数组中切出一段，返回新数组，不修改原数组。就像切蛋糕——切出来一块，原来的蛋糕还在。",
+      "analogy": "就像：截屏——框选屏幕一部分（指定起止位置），只复制选中区域，原屏幕不变。",
+      "scenario": "用在：分页截取数据、复制数组的一部分、获取前N条或后N条。",
+      "template": "const part = arr.slice(起始索引, 结束索引)\n// 含起始，不含结束；省略结束则到末尾",
+      "example": "const top3 = scores.slice(0, 3)",
+      "related": [
+        "splice",
+        "concat",
+        "filter"
+      ]
     },
     {
       "language": "js",
@@ -291,7 +579,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/some"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/some",
+      "definition": "判断数组中是否至少有一个元素满足条件。就像问「班里有人及格吗？」——有就是 true。",
+      "analogy": "就像：安检扫描——只要有一个行李有问题（条件成立），就报警（返回 true），不用全查完。",
+      "scenario": "用在：检查列表中是否存在满足条件的项、表单验证（至少填一个）、权限检查。",
+      "template": "const hasMatch = arr.some(item => {\n  return /* 条件 */\n})",
+      "example": "const hasAdmin = users.some(u => u.role === \"admin\")",
+      "related": [
+        "every",
+        "includes",
+        "find",
+        "filter"
+      ]
     },
     {
       "language": "js",
@@ -299,7 +598,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+      "definition": "对数组元素排序，会修改原数组。默认按字符串排序，数字需要传比较函数。",
+      "analogy": "就像：按身高排队——给一个规则（compare函数），大家自动从矮到高站好。",
+      "scenario": "用在：列表排序（按时间、价格、字母）、排行榜、数据整理。注意数字排序需传 (a,b)=>a-b。",
+      "template": "arr.sort((a, b) => {\n  return a - b // 升序；b - a 降序\n})",
+      "example": "scores.sort((a, b) => a - b)",
+      "related": [
+        "reverse",
+        "toSorted",
+        "map"
+      ]
     },
     {
       "language": "js",
@@ -307,7 +616,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/splice"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/splice",
+      "definition": "在数组任意位置删除、插入或替换元素。就像外科手术——精准切除、植入或置换。",
+      "analogy": "就像：在一串珠子中间——可以摘掉几颗（删除）、加几颗（插入）、换几颗（替换）。",
+      "scenario": "用在：删除特定索引的元素、在中间插入新项、批量替换。注意 splice 会修改原数组。",
+      "template": "arr.splice(起始索引, 删除数量, 要插入的新项...)\n// 返回被删除的元素组成的数组",
+      "example": "tasks.splice(2, 1) // 删除索引2的任务",
+      "related": [
+        "slice",
+        "push",
+        "pop",
+        "toSpliced"
+      ]
     },
     {
       "language": "js",
@@ -323,7 +643,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toReversed"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toReversed",
+      "definition": "返回反转后的新数组，不修改原数组（reverse 的不可变版本）。就像复印一份后再翻转——原件保持顺序不变。",
+      "analogy": "就像：用手机拍张照再用镜像翻转——原图不变，你得到一张左右颠倒的副本。",
+      "scenario": "用在：需要反转显示但不影响原始数据，如倒序列表渲染。",
+      "template": "const reversed = arr.toReversed()\n// 原数组不变，返回新数组",
+      "example": "const newest = messages.toReversed() // 最新在前",
+      "related": [
+        "reverse",
+        "toSorted",
+        "toSpliced"
+      ]
     },
     {
       "language": "js",
@@ -331,7 +661,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted",
+      "definition": "返回排序后的新数组，不修改原数组（sort 的不可变版本）。就像给名单做了个排序副本——原件保持原样。",
+      "analogy": "就像：拍照排序——给一群人的合影按身高标注序号（toSorted），但没人真正换位置（原数组不变）。",
+      "scenario": "用在：需要排序展示但保留原始顺序，如可切换排序的表格。",
+      "template": "const sorted = arr.toSorted((a, b) => {\n  return a - b\n})",
+      "example": "const ranked = scores.toSorted((a, b) => b - a)",
+      "related": [
+        "sort",
+        "toReversed",
+        "toSpliced"
+      ]
     },
     {
       "language": "js",
@@ -339,7 +679,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toSpliced"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/toSpliced",
+      "definition": "返回删除了部分元素的新数组，不修改原数组（splice 的不可变版本）。就像复印一张再剪——原件完好。",
+      "analogy": "就像：在复印件上涂改——原件（原数组）保持干净，只有复印件（新数组）上有删除。",
+      "scenario": "用在：需要移除某些元素显示但不影响原始数据。",
+      "template": "const newArr = arr.toSpliced(起始索引, 删除数量, 插入项...)\n// 原数组不变",
+      "example": "const withoutFirst = tasks.toSpliced(0, 1)",
+      "related": [
+        "splice",
+        "toSorted",
+        "toReversed",
+        "slice"
+      ]
     },
     {
       "language": "js",
@@ -355,7 +706,18 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/unshift"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/unshift",
+      "definition": "在数组开头插入元素，原有元素全部后移。就像有人插队到最前面，后面的都往后挪。",
+      "analogy": "就像：在书架上最左边塞一本新书——原来第一本变成第二本，整排右移。",
+      "scenario": "用在：将最新数据放到列表最前面、栈顶插入、构建倒序历史记录。",
+      "template": "arr.unshift(newItem)\narr.unshift(item1, item2)",
+      "example": "recentFiles.unshift(justOpenedFile)",
+      "related": [
+        "push",
+        "shift",
+        "pop",
+        "splice"
+      ]
     },
     {
       "language": "js",
@@ -363,7 +725,17 @@
       "category": "method",
       "parent": "Array",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/values"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/values",
+      "definition": "返回数组值的迭代器。就像逐个点名——只关心人本身，不管他坐在第几号位。",
+      "analogy": "就像：发作业本——只管本子（值）一个一个发下去，不在意发的顺序号（索引）。",
+      "scenario": "用在：只需要遍历值不需要索引的场景。日常开发中用 forEach 或 for...of 更多。",
+      "template": "for (const value of arr.values()) {\n  console.log(value)\n}",
+      "example": "for (const name of names.values()) { /* 直接拿到值 */ }",
+      "related": [
+        "keys",
+        "entries",
+        "forEach"
+      ]
     },
     {
       "language": "js",
@@ -435,7 +807,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/charAt"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/charAt",
+      "definition": "获取字符串中指定位置的字符。就像在书里翻到指定页码——拿到那一页的一个字。",
+      "analogy": "就像：按座位号找人——3 号座位（索引 2）上坐的是谁，charAt(2) 告诉你。",
+      "scenario": "用在：获取首字母、逐个处理字符。通常可用 str[index] 替代，但 charAt 对越界返回空串而非 undefined。",
+      "template": "const char = str.charAt(索引)\n// 索引从 0 开始；越界返回 \"\"",
+      "example": "const first = name.charAt(0) // 首字母",
+      "related": [
+        "indexOf",
+        "slice",
+        "includes"
+      ]
     },
     {
       "language": "js",
@@ -467,7 +849,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith",
+      "definition": "判断字符串是否以某子串结尾。就像看文件后缀——.jpg 是图片，.mp3 是音乐。",
+      "analogy": "就像：看尾巴识动物——看到尾巴就知道是猫还是狗，不用看全身。",
+      "scenario": "用在：判断文件类型（.js/.css/.json）、检查 URL 是否以 / 结尾、验证邮箱域名。",
+      "template": "if (str.endsWith(后缀)) {\n  // 以该后缀结尾的处理\n}",
+      "example": "if (file.endsWith('.js')) { /* JavaScript 文件 */ }",
+      "related": [
+        "startsWith",
+        "includes",
+        "slice"
+      ]
     },
     {
       "language": "js",
@@ -515,7 +907,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/includes"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/includes",
+      "definition": "判断字符串是否包含某个子串，返回 true/false。就像问「这句话里有\"谢谢\"吗？」",
+      "analogy": "就像：查字典——翻一遍看某个字在不在这一页，在就是 true，不在就是 false。",
+      "scenario": "用在：搜索过滤、URL 路径判断、简单关键词检测。比 indexOf !== -1 更直观。",
+      "template": "if (str.includes(子串)) {\n  // 包含时的处理\n}",
+      "example": "if (url.includes('https')) { /* 安全连接 */ }",
+      "related": [
+        "indexOf",
+        "startsWith",
+        "endsWith",
+        "match"
+      ]
     },
     {
       "language": "js",
@@ -523,7 +926,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf",
+      "definition": "查找子串在字符串中首次出现的位置，找不到返回 -1。就像在一页书中找第一个「的」字在第几个。",
+      "analogy": "就像：GPS 定位——输入地址（子串），返回在第几公里处（索引），没找到返回 -1。",
+      "scenario": "用在：判断字符串是否包含子串、解析分隔符位置、简单路由匹配。",
+      "template": "const pos = str.indexOf(子串)\nif (pos !== -1) { /* 找到了，位置是 pos */ }",
+      "example": "const atPos = email.indexOf('@')",
+      "related": [
+        "includes",
+        "lastIndexOf",
+        "search",
+        "slice"
+      ]
     },
     {
       "language": "js",
@@ -555,7 +969,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/length"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/length",
+      "definition": "字符串的字符个数。就像数字数——这句话有几个字，length 直接告诉你。",
+      "analogy": "就像：尺子量绳子——从绳头到绳尾一共多长（多少字符）。",
+      "scenario": "用在：验证输入长度、截断过长文字、判断空字符串（str.length === 0）、循环遍历每个字符。",
+      "template": "const len = str.length\nif (str.length === 0) { /* 空字符串 */ }",
+      "example": "if (password.length < 8) { alert('密码太短') }",
+      "related": [
+        "slice",
+        "charAt",
+        "trim"
+      ]
     },
     {
       "language": "js",
@@ -579,7 +1003,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/match"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/match",
+      "definition": "用正则表达式在字符串中查找匹配，返回匹配结果数组。就像用探照灯扫一遍文字，找出所有符合模式的地方。",
+      "analogy": "就像：用金属探测器在沙滩上扫描——每扫到一个硬币（匹配）就记录位置和内容。",
+      "scenario": "用在：提取邮箱、手机号等固定格式内容、验证字符串格式、提取 URL 参数。",
+      "template": "const matches = str.match(正则表达式)\n// 不加 g 返回详细信息；加 g 返回所有匹配的数组",
+      "example": "const emails = text.match(/[\\w.-]+@[\\w.-]+\\.\\w+/g)",
+      "related": [
+        "matchAll",
+        "replace",
+        "search",
+        "split"
+      ]
     },
     {
       "language": "js",
@@ -603,7 +1038,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/padEnd"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/padEnd",
+      "definition": "在字符串末尾填充字符直到指定长度。就像在表格里用空格填满单元格，让所有列整齐对齐。",
+      "analogy": "就像：表格排版——名字短的后面加空格，让所有名字等宽对齐。",
+      "scenario": "用在：控制台表格输出对齐、生成固定宽度文本、格式化日志输出。",
+      "template": "const padded = str.padEnd(目标长度, 填充字符)\n// 默认填充空格",
+      "example": "console.log(name.padEnd(20) + age) // 对齐输出",
+      "related": [
+        "padStart",
+        "slice",
+        "repeat"
+      ]
     },
     {
       "language": "js",
@@ -611,7 +1056,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/padStart"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/padStart",
+      "definition": "在字符串开头填充字符直到指定长度。就像在数字前面补零——1 变成 001，让所有编号对齐。",
+      "analogy": "就像：写支票金额——前面空白处画横线（填充），防止别人在前面加数字。",
+      "scenario": "用在：格式化时间（补零成 01:05）、生成固定长度编号、控制台输出对齐。",
+      "template": "const padded = str.padStart(目标长度, 填充字符)\n// 默认填充空格",
+      "example": "const month = String(n).padStart(2, '0') // '03'",
+      "related": [
+        "padEnd",
+        "slice",
+        "repeat"
+      ]
     },
     {
       "language": "js",
@@ -627,7 +1082,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/repeat"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/repeat",
+      "definition": "把字符串重复指定次数，返回新字符串。就像复印机——设定份数，哗哗印出 N 份相同内容。",
+      "analogy": "就像：喊口号——喊「加油」三遍就成了「加油加油加油」。",
+      "scenario": "用在：生成分隔线、创建缩进（重复空格）、测试用重复数据。",
+      "template": "const repeated = str.repeat(次数)\n// 次数必须是 >=0 的整数",
+      "example": "const divider = '-'.repeat(40)",
+      "related": [
+        "padStart",
+        "padEnd",
+        "concat"
+      ]
     },
     {
       "language": "js",
@@ -635,7 +1100,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/replace"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/replace",
+      "definition": "替换字符串中匹配的内容，返回新字符串。就像查找替换——把文中所有「小明」改成「小红」。",
+      "analogy": "就像：换错别字——把作文里的错字一个个圈出来改成正确的。只换第一个匹配项（除非用正则+g）。",
+      "scenario": "用在：格式化文本、清理数据、URL 参数替换、模板字符串填充。",
+      "template": "const newStr = str.replace(要换掉的内容, 新内容)\n// 第一个参数支持字符串或正则",
+      "example": "const cleaned = phone.replace(/-/g, '')",
+      "related": [
+        "replaceAll",
+        "split",
+        "match",
+        "trim"
+      ]
     },
     {
       "language": "js",
@@ -643,7 +1119,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll",
+      "definition": "替换字符串中所有匹配的内容。replace 只换第一个，replaceAll 全部换掉。",
+      "analogy": "就像：一键全文替换——把文档中所有「的地得」错误一次性全部修正，不漏一个。",
+      "scenario": "用在：全局文本替换、敏感词过滤、格式化所有分隔符。注意不支持正则（需加 g 标志的用 replace）。",
+      "template": "const newStr = str.replaceAll(要换的, 新内容)\n// 所有匹配都会被替换",
+      "example": "const safe = input.replaceAll('<', '&lt;')",
+      "related": [
+        "replace",
+        "split",
+        "matchAll"
+      ]
     },
     {
       "language": "js",
@@ -659,7 +1145,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/slice",
+      "definition": "截取字符串的一部分，返回新字符串。就像从一张长纸条上剪下一段——原纸条还在，你拿着剪下的那段。",
+      "analogy": "就像：选取文本——在 Word 里选中一段文字复制出来，原文不受影响。",
+      "scenario": "用在：截取文件名后缀、获取前N个字符做摘要、提取子串。支持负数索引（从末尾数）。",
+      "template": "const part = str.slice(起始索引, 结束索引)\n// 含起始不含结束；负数表示从末尾数",
+      "example": "const ext = filename.slice(filename.lastIndexOf('.'))",
+      "related": [
+        "split",
+        "substring",
+        "indexOf",
+        "concat"
+      ]
     },
     {
       "language": "js",
@@ -675,7 +1172,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/split",
+      "definition": "按分隔符把字符串切成数组。就像用剪刀沿虚线剪一张纸条——原来一张纸变成好多小片。",
+      "analogy": "就像：切披萨——按切口（分隔符）把一整张披萨切成若干块（数组）。",
+      "scenario": "用在：解析 CSV、分割路径、拆分标签、把句子拆成单词数组。",
+      "template": "const parts = str.split(分隔符)\n// 分隔符可是字符串或正则；不给分隔符则返回 [原串]",
+      "example": "const words = 'hello world'.split(' ') // ['hello','world']",
+      "related": [
+        "join",
+        "slice",
+        "replace",
+        "match"
+      ]
     },
     {
       "language": "js",
@@ -683,7 +1191,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith",
+      "definition": "判断字符串是否以某子串开头。就像看书名——看到封面就知道这本书是不是你要找的那本。",
+      "analogy": "就像：电话区号——听到 010 就知道是北京来电，不用听完整个号码。",
+      "scenario": "用在：判断 URL 协议（http/https）、检查文件扩展名类型、命令行参数解析。",
+      "template": "if (str.startsWith(前缀)) {\n  // 以该前缀开头的处理\n}",
+      "example": "if (cmd.startsWith('/')) { /* 是命令 */ }",
+      "related": [
+        "endsWith",
+        "includes",
+        "indexOf"
+      ]
     },
     {
       "language": "js",
@@ -715,7 +1233,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/substring"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/substring",
+      "definition": "截取字符串的一部分，类似 slice 但不支持负数。就像用尺子量出一段文字——从第几个字到第几个字。",
+      "analogy": "就像：剪报纸——在报纸上画个框（起始和结束位置），把框中内容剪下来。",
+      "scenario": "用在：提取固定格式字符串的中间部分。一般 slice 更灵活，substring 在不需要负数时用。",
+      "template": "const part = str.substring(起始, 结束)\n// 不含结束位置；不支持负数",
+      "example": "const middle = 'abcdef'.substring(2, 4) // 'cd'",
+      "related": [
+        "slice",
+        "substr",
+        "indexOf"
+      ]
     },
     {
       "language": "js",
@@ -747,7 +1275,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase",
+      "definition": "把字符串所有字母转成小写。就像把吼叫（大写）变成耳语（小写）——内容不变，音调变了。",
+      "analogy": "就像：统一穿校服——不管来的时候穿什么（大小写混合），进校门全换成统一的（全小写）。",
+      "scenario": "用在：搜索时不区分大小写、用户名校验、标准化比较两个字符串。",
+      "template": "const lower = str.toLowerCase()\n// 返回新字符串，原串不变",
+      "example": "const key = input.toLowerCase()",
+      "related": [
+        "toUpperCase",
+        "trim",
+        "replace"
+      ]
     },
     {
       "language": "js",
@@ -763,7 +1301,16 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase",
+      "definition": "把字符串所有字母转成大写。就像把小纸条上的字放大喊出来——内容相同，但更引人注目。",
+      "analogy": "就像：标题大写——报纸标题全用大写字母，让人一眼看到。",
+      "scenario": "用在：生成缩写（如 id → ID）、格式化显示、统一比较（如国家代码 CN）。",
+      "template": "const upper = str.toUpperCase()\n// 返回新字符串，原串不变",
+      "example": "const code = country.toUpperCase() // 'cn' -> 'CN'",
+      "related": [
+        "toLowerCase",
+        "trim"
+      ]
     },
     {
       "language": "js",
@@ -779,7 +1326,18 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trim"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trim",
+      "definition": "去掉字符串首尾的空白字符。就像把菜洗干净——泥土和枯叶（多余空格）都去掉。",
+      "analogy": "就像：拆快递——把外包装（首尾空格/换行）拆掉，拿到里面真正的东西（有效文字）。",
+      "scenario": "用在：处理用户输入（去空格防误判）、清理 API 返回数据、表单提交前清洗。",
+      "template": "const clean = str.trim()\n// 同时去掉开头和结尾的空白",
+      "example": "const name = input.value.trim()",
+      "related": [
+        "trimStart",
+        "trimEnd",
+        "replace",
+        "split"
+      ]
     },
     {
       "language": "js",
@@ -787,7 +1345,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trimEnd"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trimEnd",
+      "definition": "去掉字符串末尾的空白字符（右侧）。就像剪掉绳子尾部多余的毛边——让结尾干净利落。别名 trimRight。",
+      "analogy": "就像：修指甲——把长出指尖的部分（末尾多余空格）剪掉，指头本身不碰。",
+      "scenario": "用在：清理文本尾部换行、格式化输出、去掉尾部空白防显示异常。",
+      "template": "const clean = str.trimEnd()\n// 只去掉末尾空白，开头保留",
+      "example": "const text = line.trimEnd() // 去掉行尾空格",
+      "related": [
+        "trim",
+        "trimStart",
+        "replace"
+      ]
     },
     {
       "language": "js",
@@ -795,7 +1363,17 @@
       "category": "method",
       "parent": "String",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trimStart"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trimStart",
+      "definition": "去掉字符串开头的空白字符（左侧）。就像排版时去掉段首多余的空格——让文字从最左边开始。",
+      "analogy": "就像：切掉面包开头那一片硬皮——后面的都是好的。别名 trimLeft。",
+      "scenario": "用在：清理缩进导致的空白、处理左对齐文本、格式化代码字符串。",
+      "template": "const clean = str.trimStart()\n// 只去掉开头空白，末尾保留",
+      "example": "const code = line.trimStart() // 去掉行首缩进",
+      "related": [
+        "trim",
+        "trimEnd",
+        "replace"
+      ]
     },
     {
       "language": "js",
@@ -835,7 +1413,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/assign"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/assign",
+      "definition": "把多个对象的属性拷贝到目标对象。就像合并多张表格——把 B 表和 C 表的内容抄进 A 表。",
+      "analogy": "就像：拼图——把好几块零散的拼图（源对象）拼到一张底板（目标对象）上，组成完整画面。",
+      "scenario": "用在：合并配置（默认配置 + 用户配置）、浅拷贝对象、批量添加属性。",
+      "template": "const merged = Object.assign(目标对象, 源对象1, 源对象2, ...)\n// 会修改目标对象并返回它",
+      "example": "const opts = Object.assign({}, defaults, userOpts)",
+      "related": [
+        "...spread",
+        "Object.create",
+        "structuredClone"
+      ]
     },
     {
       "language": "js",
@@ -851,7 +1439,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/create"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/create",
+      "definition": "以指定对象为原型创建一个新对象。就像根据模板造产品——模板的属性新对象都能继承使用。",
+      "analogy": "就像：用模具做月饼——模具（原型）上有花纹，做出的月饼（新对象）都带同样的花纹。",
+      "scenario": "用在：实现原型继承、创建无污染对象（Object.create(null) 不含 toString 等方法）、模拟类。",
+      "template": "const child = Object.create(parentObj)\n// child 继承 parentObj 的所有属性",
+      "example": "const clean = Object.create(null) // 无原型链的纯净对象",
+      "related": [
+        "Object.assign",
+        "Object.setPrototypeOf",
+        "class"
+      ]
     },
     {
       "language": "js",
@@ -891,7 +1489,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/entries"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/entries",
+      "definition": "获取对象的 [键, 值] 对数组，每对是一个小数组。就像把通讯录变成「姓名+电话」的表格。",
+      "analogy": "就像：点菜——每道菜有菜名和价格，Object.entries(菜单) 返回 [[\"宫保鸡丁\",28], [\"麻婆豆腐\",22]]。",
+      "scenario": "用在：同时遍历键和值、把对象转成 Map、对对象做 filter/map 操作。",
+      "template": "for (const [key, value] of Object.entries(obj)) {\n  console.log(key, value)\n}",
+      "example": "const list = Object.entries(user).map(([k,v]) => `${k}: ${v}`)",
+      "related": [
+        "Object.keys",
+        "Object.values",
+        "Object.fromEntries"
+      ]
     },
     {
       "language": "js",
@@ -899,7 +1507,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze",
+      "definition": "冻结对象——属性不能增、删、改。就像把文件标成只读——能看不能改。",
+      "analogy": "就像：封存的档案——贴上封条后（freeze），任何人只能查阅不能修改。",
+      "scenario": "用在：定义常量配置（确保不被意外修改）、函数式编程中保证数据不可变、防御性编程。",
+      "template": "const frozen = Object.freeze(obj)\n// 冻结后 obj 的属性不可修改",
+      "example": "const CONFIG = Object.freeze({ maxRetry: 3, timeout: 5000 })",
+      "related": [
+        "Object.seal",
+        "Object.isFrozen",
+        "const"
+      ]
     },
     {
       "language": "js",
@@ -907,7 +1525,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries",
+      "definition": "把 [键, 值] 对数组转回对象——Object.entries 的逆向操作。就像把点菜单还原成完整的菜单本。",
+      "analogy": "就像：把拼图拆了再装回去——entries 把对象拆成碎片，fromEntries 把碎片拼回对象。",
+      "scenario": "用在：对对象做 map/filter 后还原为对象、把 Map 转成普通对象、URL 参数转对象。",
+      "template": "const obj = Object.fromEntries(键值对数组)\n// 是 Object.entries 的逆操作",
+      "example": "const params = Object.fromEntries(new URLSearchParams(location.search))",
+      "related": [
+        "Object.entries",
+        "Object.keys",
+        "Object.assign"
+      ]
     },
     {
       "language": "js",
@@ -963,7 +1591,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn",
+      "definition": "判断对象自身是否拥有某属性（不查原型链）。就像问「这是你的亲生技能还是遗传的？」",
+      "analogy": "就像：查房产证——房子（属性）是你自己的（hasOwn 返回 true），还是你爸留给你的（原型链继承，返回 false）。",
+      "scenario": "用在：安全地检查对象是否有某属性，替代旧的 obj.hasOwnProperty()。",
+      "template": "if (Object.hasOwn(obj, '属性名')) {\n  // obj 自己有这个属性\n}",
+      "example": "if (Object.hasOwn(opts, 'debug')) { /* ... */ }",
+      "related": [
+        "Object.keys",
+        "in",
+        "Object.entries"
+      ]
     },
     {
       "language": "js",
@@ -979,7 +1617,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/is",
+      "definition": "比较两个值是否完全相同，比 === 更精确（能区分 +0/-0、能识别 NaN===NaN）。",
+      "analogy": "就像：DNA 鉴定——比目测（==）和指纹比对（===）更精确，能确认两个东西是否基因级别相同。",
+      "scenario": "用在：需要精确等值判断（如状态管理中的值比较）、处理 NaN 和 +0/-0 的特殊情况。",
+      "template": "if (Object.is(val1, val2)) {\n  // 两个值完全相同\n}",
+      "example": "Object.is(NaN, NaN) // true，但 NaN === NaN 是 false",
+      "related": [
+        "===",
+        "==",
+        "Object.assign"
+      ]
     },
     {
       "language": "js",
@@ -1019,7 +1667,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/keys"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/keys",
+      "definition": "获取对象所有键名组成的数组。就像拿出一串钥匙——每把钥匙（键名）对应一个房间（值）。",
+      "analogy": "就像：看通讯录——Object.keys(通讯录) 给你所有人的名字列表，不包含电话号码。",
+      "scenario": "用在：遍历对象属性、检查对象是否为空（keys().length === 0）、动态获取属性列表。",
+      "template": "const keys = Object.keys(obj)\n// 返回属性名组成的数组",
+      "example": "const fields = Object.keys(user) // ['name', 'age', 'email']",
+      "related": [
+        "Object.values",
+        "Object.entries",
+        "for...in"
+      ]
     },
     {
       "language": "js",
@@ -1067,7 +1725,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/seal"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/seal",
+      "definition": "密封对象——不能增删属性，但可修改现有属性值。比 freeze 宽松：能改不能增删。",
+      "analogy": "就像：密封信封——信已经封好了（属性定死了），但你可以在信封上写备注（改现有属性的值）。",
+      "scenario": "用在：固定对象结构防止意外增删属性，但仍允许更新数据值。",
+      "template": "const sealed = Object.seal(obj)\n// 不能加/删属性，但可改现有值",
+      "example": "Object.seal(userSettings) // 防止不小心加了不存在的配置项",
+      "related": [
+        "Object.freeze",
+        "Object.isSealed",
+        "Object.defineProperty"
+      ]
     },
     {
       "language": "js",
@@ -1107,7 +1775,17 @@
       "category": "method",
       "parent": "Object",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/values"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/values",
+      "definition": "获取对象所有值组成的数组。就像打开所有抽屉——把每个抽屉里放的东西都拿出来排成一排。",
+      "analogy": "就像：看成绩单——Object.values(成绩单) 给你所有分数，不包含科目名。",
+      "scenario": "用在：提取所有数据做统计（求和、求最大）、批量处理对象中的值。",
+      "template": "const vals = Object.values(obj)\n// 返回值组成的数组",
+      "example": "const scores = Object.values(grades) // [85, 92, 78]",
+      "related": [
+        "Object.keys",
+        "Object.entries",
+        "map"
+      ]
     },
     {
       "language": "js",
@@ -1131,7 +1809,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>all()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/all",
+      "definition": "等待所有 Promise 都成功，返回全部结果数组。就像等所有人都到齐了才出发——一个都不能少。",
+      "analogy": "就像：旅游团集合——导游（Promise.all）等所有人（多个 Promise）都到了（resolve），才喊出发（返回结果）。少一个人都不走（reject）。",
+      "scenario": "用在：同时请求多个独立 API、批量上传文件、需要所有数据到齐后才能渲染。",
+      "template": "const [result1, result2] = await Promise.all([\n  fetch('/api/a'),\n  fetch('/api/b')\n])",
+      "example": "const [users, posts] = await Promise.all([getUsers(), getPosts()])",
+      "related": [
+        "Promise.race",
+        "Promise.allSettled",
+        "Promise.any"
+      ]
     },
     {
       "language": "js",
@@ -1139,7 +1827,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>allSettled()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled",
+      "definition": "等待所有 Promise 都结束（不管成功失败），返回每个的结果状态。就像等所有人都考完——成绩不重要，但要知道每个人考得怎样。",
+      "analogy": "就像：收作业——不管写没写完（成功/失败），每个学生都要交，老师逐个记录「已完成」或「未完成」。",
+      "scenario": "用在：批量操作需要知道每个结果时（不因一个失败而全停）、数据迁移验证、批量状态检查。",
+      "template": "const results = await Promise.allSettled([\n  task1(), task2(), task3()\n])\n// results 中每个是 {status, value} 或 {status, reason}",
+      "example": "const results = await Promise.allSettled(urls.map(u => fetch(u)))",
+      "related": [
+        "Promise.all",
+        "Promise.race",
+        "Promise.any"
+      ]
     },
     {
       "language": "js",
@@ -1147,7 +1845,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/any"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/any",
+      "definition": "多个 Promise 中只要有一个成功就返回，全部失败才报错。就像许愿——实现一个就够了。",
+      "analogy": "就像：备用钥匙——你有三把钥匙（三个 Promise），只要有一把能开门（resolve）就行，全断了才放弃。",
+      "scenario": "用在：多数据源容错（主站挂了从备用站取）、选择最快可用资源、降级策略。",
+      "template": "try {\n  const result = await Promise.any([\n    fetch(primaryUrl),\n    fetch(fallbackUrl)\n  ])\n} catch { /* 全失败了 */ }",
+      "example": "const data = await Promise.any([fetch(cdn1), fetch(cdn2)])",
+      "related": [
+        "Promise.race",
+        "Promise.allSettled",
+        "Promise.all"
+      ]
     },
     {
       "language": "js",
@@ -1155,7 +1863,18 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>catch()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch",
+      "definition": "捕获 Promise 链中任何环节抛出的错误。就像安全网——万一失手了，网会接住你。",
+      "analogy": "就像：汽车安全气囊——平时没存在感，一旦出事故（reject/throw）立刻弹出保护你。",
+      "scenario": "用在：处理网络请求失败、JSON 解析错误、异步操作的异常兜底。放到链的末尾。",
+      "template": "asyncOperation()\n  .then(handleSuccess)\n  .catch(error => { console.error(error); /* 降级处理 */ })",
+      "example": "fetch('/api').catch(() => showOfflineMsg())",
+      "related": [
+        "then",
+        "finally",
+        "try",
+        "throw"
+      ]
     },
     {
       "language": "js",
@@ -1163,7 +1882,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>finally()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/finally"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/finally",
+      "definition": "无论 Promise 成功还是失败都会执行的回调。就像不管约会成没成功，最后都要回家。",
+      "analogy": "就像：演出结束后的清场——不管演出成功还是搞砸了（resolve/reject），灯光总要关、垃圾总要扫（finally）。",
+      "scenario": "用在：关闭 loading 动画、清理资源、重置状态——不管结果如何都要做的事。",
+      "template": "asyncOperation()\n  .then(handleSuccess)\n  .catch(handleError)\n  .finally(() => { /* 善后工作 */ })",
+      "example": "fetch('/api').finally(() => hideSpinner())",
+      "related": [
+        "then",
+        "catch",
+        "try...finally"
+      ]
     },
     {
       "language": "js",
@@ -1179,7 +1908,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>race()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/race"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/race",
+      "definition": "多个 Promise 竞速——谁先完成（不管成功失败）就用谁的结果。就像赛跑——只认第一名。",
+      "analogy": "就像：抢答比赛——三个选手（三个 Promise）同时准备，谁先按铃（resolve/reject）就用谁的答案。",
+      "scenario": "用在：设置超时（网络请求 vs 定时器）、多数据源取最快的、竞速策略。",
+      "template": "const result = await Promise.race([\n  fetch('/api'),\n  timeout(5000) // 5 秒超时\n])",
+      "example": "const fastest = await Promise.race([fetch(mirror1), fetch(mirror2)])",
+      "related": [
+        "Promise.all",
+        "Promise.any",
+        "Promise.allSettled"
+      ]
     },
     {
       "language": "js",
@@ -1187,7 +1926,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>reject()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/reject"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/reject",
+      "definition": "创建一个立即失败的 Promise。就像直接说「这个任务失败了」——跳过 then 走 catch。",
+      "analogy": "就像：退件通知——不用等处理流程，直接告诉你「此件退回」，进入 catch 处理。",
+      "scenario": "用在：测试错误处理逻辑、在函数中快速返回失败态、统一错误格式。",
+      "template": "const p = Promise.reject(new Error('原因'))\n// p.catch(err => ...)",
+      "example": "if (!valid) return Promise.reject(new Error('无效输入'))",
+      "related": [
+        "Promise.resolve",
+        "throw",
+        "catch"
+      ]
     },
     {
       "language": "js",
@@ -1195,7 +1944,17 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>resolve()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve",
+      "definition": "创建一个立即成功的 Promise。就像说「这件事已经办好了」——直接进入 then 流程。",
+      "analogy": "就像：预制菜——不用现做（不等异步），直接加热就能吃（直接 resolve）。",
+      "scenario": "用在：将普通值包装成 Promise 统一接口、测试异步代码、开始一个 Promise 链。",
+      "template": "const p = Promise.resolve(value)\n// p.then(v => ...) 会异步执行",
+      "example": "Promise.resolve(42).then(n => console.log(n))",
+      "related": [
+        "Promise.reject",
+        "new Promise",
+        "then"
+      ]
     },
     {
       "language": "js",
@@ -1203,7 +1962,18 @@
       "category": "method",
       "parent": "Promise",
       "description": "<code>then()</code>",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/then"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/then",
+      "definition": "注册 Promise 成功后的回调。就像预约——「等这件事办好了（resolve），就通知我来取（then）」。",
+      "analogy": "就像：外卖下单——下完单（Promise），.then() 是「送到了给我打电话」，你继续干别的事。",
+      "scenario": "用在：处理异步操作的成功结果，串联多个异步步骤（链式调用）。",
+      "template": "asyncOperation()\n  .then(result => { /* 处理成功结果 */ })\n  .catch(error => { /* 处理错误 */ })",
+      "example": "fetch('/api/data').then(res => res.json()).then(data => render(data))",
+      "related": [
+        "catch",
+        "finally",
+        "await",
+        "async"
+      ]
     },
     {
       "language": "js",
@@ -1235,7 +2005,17 @@
       "category": "method",
       "parent": "Map",
       "description": "<code>Map()</code> constructor",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Map/Map"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Map/Map",
+      "definition": "键值对集合，键可以是任意类型（不像对象键只能是字符串）。就像字典——任何东西都可以是词条。",
+      "analogy": "就像：超市储物柜——你用条形码（Object 键）开柜子，柜子里存着你的包（值）。而普通对象只能用文字编号。",
+      "scenario": "用在：需要非字符串键的映射、频繁增删键值对（Map 比对象快）、记录操作顺序（Map 保序）。",
+      "template": "const map = new Map()\nmap.set(key, value)\nmap.get(key)\nmap.has(key)\nmap.delete(key)\nmap.size",
+      "example": "const cache = new Map(); cache.set(userObj, userData)",
+      "related": [
+        "Set",
+        "WeakMap",
+        "Object"
+      ]
     },
     {
       "language": "js",
@@ -1363,7 +2143,17 @@
       "category": "method",
       "parent": "Set",
       "description": "<code>Set()</code> constructor",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Set/Set"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Set/Set",
+      "definition": "不重复值的集合。就像一个装了名字的箱子——同一个名字放两次，箱子里还是只有一个。",
+      "analogy": "就像：微信群成员——你只能加一次，重复加同一个人不会有变化，Set 天生去重。",
+      "scenario": "用在：数组去重（[...new Set(arr)]）、集合运算（交集/并集/差集）、快速查重。",
+      "template": "const set = new Set()\nset.add(value)\nset.has(value) // 检查是否存在\nset.delete(value)\nset.size // 元素数量",
+      "example": "const unique = [...new Set([1, 2, 2, 3])] // [1, 2, 3]",
+      "related": [
+        "Map",
+        "Array",
+        "...spread"
+      ]
     },
     {
       "language": "js",
@@ -1699,7 +2489,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/abs"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/abs",
+      "definition": "取绝对值——负数变正数。就像问「离原点有多远」——不管是往前走还是往后退，距离都是正的。",
+      "analogy": "就像：温度差——不管是从 -5 度升到 0 度还是 5 度降到 0 度，变化量都是 5 度。",
+      "scenario": "用在：计算差值、距离、误差的绝对值，判断两个数是否接近。",
+      "template": "const positive = Math.abs(number)\n// abs(-5) = 5, abs(5) = 5",
+      "example": "const diff = Math.abs(a - b)",
+      "related": [
+        "Math.max",
+        "Math.min",
+        "Math.sign"
+      ]
     },
     {
       "language": "js",
@@ -1771,7 +2571,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil",
+      "definition": "向上取整——只要有小数就进一。就像打车——哪怕 3.1 公里也按 4 公里算。",
+      "analogy": "就像：买鸡蛋——你需要 10.3 个鸡蛋（配方要求），实际得买 11 个，因为不卖 0.3 个。",
+      "scenario": "用在：计算总页数（余数也要占一页）、向上凑整、确保容器够装。",
+      "template": "const ceiled = Math.ceil(number)\n// 向正无穷方向取整",
+      "example": "const pages = Math.ceil(items.length / pageSize)",
+      "related": [
+        "Math.floor",
+        "Math.round",
+        "Math.trunc"
+      ]
     },
     {
       "language": "js",
@@ -1827,7 +2637,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/floor",
+      "definition": "向下取整——不管小数是多少都舍去。就像只拿完整的苹果，快烂的那部分（小数）不要。",
+      "analogy": "就像：年龄计算——你 25.8 岁，但只算 25 岁（floor），没到生日就不算。",
+      "scenario": "用在：生成随机整数、计算页数（总共 N 页）、取整像素值。",
+      "template": "const floored = Math.floor(number)\n// 向负无穷方向取整",
+      "example": "const page = Math.floor(total / pageSize)",
+      "related": [
+        "Math.ceil",
+        "Math.round",
+        "Math.trunc"
+      ]
     },
     {
       "language": "js",
@@ -1891,7 +2711,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/max"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/max",
+      "definition": "返回一组数中的最大值。就像在一群人中找最高的——扫一眼就知道谁最高。",
+      "analogy": "就像：查最高气温——气象站记录了一天的温度变化，Math.max 告诉你今天最热是几度。",
+      "scenario": "用在：找最大值、限制下限（Math.max(val, 0) 保证非负）、排行榜取最高分。",
+      "template": "const highest = Math.max(num1, num2, num3, ...)\n// 传入数组需展开：Math.max(...arr)",
+      "example": "const best = Math.max(...scores)",
+      "related": [
+        "Math.min",
+        "Math.abs",
+        "Math.round"
+      ]
     },
     {
       "language": "js",
@@ -1899,7 +2729,16 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/min",
+      "definition": "返回一组数中的最小值。就像在一排价格标签中找最便宜的那个。",
+      "analogy": "就像：超市比价——同一瓶水，Math.min 帮你找出最便宜那家的价格。",
+      "scenario": "用在：找最小值、限制上限（Math.min(val, 100)）、确定范围下界。",
+      "template": "const lowest = Math.min(num1, num2, num3, ...)\n// 传入数组需展开：Math.min(...arr)",
+      "example": "const cheapest = Math.min(...prices)",
+      "related": [
+        "Math.max",
+        "Math.abs"
+      ]
     },
     {
       "language": "js",
@@ -1915,7 +2754,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/random"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/random",
+      "definition": "生成 0 到 1 之间的伪随机小数。就像抽奖转盘——每次转出的数字都不一样。",
+      "analogy": "就像：掷骰子——只不过 Math.random 掷的是 0~0.999... 之间无数个面。要整数需配合 floor。",
+      "scenario": "用在：生成随机 ID、抽奖/随机排序、随机颜色、游戏中的随机事件。",
+      "template": "const rand = Math.random() // 0 <= rand < 1\nconst dice = Math.floor(Math.random() * 6) + 1 // 1~6",
+      "example": "const id = Math.random().toString(36).slice(2)",
+      "related": [
+        "Math.floor",
+        "Math.round",
+        "Math.ceil"
+      ]
     },
     {
       "language": "js",
@@ -1923,7 +2772,17 @@
       "category": "method",
       "parent": "Math",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/round"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/round",
+      "definition": "四舍五入到最近的整数。就像考试分数——59.7 算 60 分，59.3 算 59 分。",
+      "analogy": "就像：买单凑整——账单 98.6 元，四舍五入给 99 元（round），不想多给就用 floor。",
+      "scenario": "用在：显示整数价格、像素坐标取整、统计数据圆整。",
+      "template": "const rounded = Math.round(number)\n// 0.5+ 向上，否则向下",
+      "example": "const pct = Math.round((done / total) * 100)",
+      "related": [
+        "Math.floor",
+        "Math.ceil",
+        "Math.trunc"
+      ]
     },
     {
       "language": "js",
@@ -2019,7 +2878,17 @@
       "category": "method",
       "parent": "JSON",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse",
+      "definition": "把 JSON 字符串转成 JavaScript 对象。就像拆包裹——把外面那层纸箱（字符串）拆掉，拿出里面的东西（对象）。",
+      "analogy": "就像：翻译官——服务器说 JSON 语言，JSON.parse 翻译成 JavaScript 能懂的对象。",
+      "scenario": "用在：解析 API 返回数据、读取配置文件、处理 localStorage 存储的数据。",
+      "template": "try {\n  const obj = JSON.parse(jsonString)\n} catch (e) {\n  // JSON 格式错误时的处理\n}",
+      "example": "const config = JSON.parse(localStorage.getItem('settings'))",
+      "related": [
+        "JSON.stringify",
+        "fetch",
+        "try...catch"
+      ]
     },
     {
       "language": "js",
@@ -2035,7 +2904,17 @@
       "category": "method",
       "parent": "JSON",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify",
+      "definition": "把 JavaScript 对象转成 JSON 字符串。就像把东西打包进快递箱——压缩整齐，方便传输。",
+      "analogy": "就像：装箱发货——把商品（对象）打好包（stringify），贴上快递单（HTTP body），发出去（send）。",
+      "scenario": "用在：发送 API 请求体、保存数据到 localStorage、格式化显示对象。",
+      "template": "const jsonStr = JSON.stringify(obj, null, 2)\n// 第二个参数是替换器，第三个是缩进空格数",
+      "example": "const body = JSON.stringify({ name, email })",
+      "related": [
+        "JSON.parse",
+        "fetch",
+        "console.log"
+      ]
     },
     {
       "language": "js",
@@ -2107,7 +2986,18 @@
       "category": "method",
       "parent": "Number",
       "description": "<code>Number()</code> constructor",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/Number"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/Number",
+      "definition": "JavaScript 的数字类型和包装对象。整数和小数都是它——不像其他语言分 int 和 float。",
+      "analogy": "就像：万能计算器——不管是 3（整数）还是 3.14（小数）还是 NaN（不是数字），都用同一个 Number 类型。",
+      "scenario": "用在：类型转换 Number(str)、数字常量（MAX_SAFE_INTEGER）、判断 NaN（Number.isNaN）。",
+      "template": "const n = Number(value) // 把 value 转成数字\nNumber.isNaN(n) // 检查是不是 NaN\nNumber.isFinite(n)",
+      "example": "Number.isInteger(3.0) // true",
+      "related": [
+        "parseInt",
+        "parseFloat",
+        "Math",
+        "BigInt"
+      ]
     },
     {
       "language": "js",
@@ -2155,7 +3045,17 @@
       "category": "method",
       "parent": "Number",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/parseFloat"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/parseFloat",
+      "definition": "把字符串转成浮点数（保留小数）。就像把\"3.14\"这个字面变成真的数字3.14，可以拿去计算。",
+      "analogy": "就像：看价格标签——\"9.9元\"，parseFloat 把 9.9 从文字变成真正的数字，可以加减乘除。",
+      "scenario": "用在：从字符串中提取带小数的数值、解析用户输入的价格/重量/尺寸。",
+      "template": "const num = parseFloat(string)\n// 从头解析直到遇到非数字字符",
+      "example": "const price = parseFloat('12.50') // 12.5",
+      "related": [
+        "parseInt",
+        "Number",
+        "Math.round"
+      ]
     },
     {
       "language": "js",
@@ -2163,7 +3063,17 @@
       "category": "method",
       "parent": "Number",
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/parseInt"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/parseInt",
+      "definition": "把字符串转成整数。就像只看整数部分——\"3.14个苹果\"就是3个完整的苹果。",
+      "analogy": "就像：数人头——3.7 个人？不可能，parseInt 告诉你只有 3 个人（不要小数点后面的）。",
+      "scenario": "用在：从 CSS 值提取数字（\"100px\" -> 100）、解析用户输入的数字、字符串转整数。",
+      "template": "const num = parseInt(string, 基数)\n// 基数通常为 10；省略时会自动判断（可能出问题）",
+      "example": "const w = parseInt('100px', 10) // 100",
+      "related": [
+        "parseFloat",
+        "Number",
+        "Math.floor"
+      ]
     },
     {
       "language": "js",
@@ -3803,7 +4713,17 @@
       "category": "keyword",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/await"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/await",
+      "definition": "暂停当前函数，等异步操作完成后再继续。就像在餐厅等菜——点完后等菜上桌再吃。",
+      "analogy": "就像：等红绿灯——你必须在路口等绿灯（await），才能继续往前走。",
+      "scenario": "用在：调用任何返回 Promise 的函数时，用 await 让异步代码看起来像同步，更易读。",
+      "template": "async function getData() {\n  const result = await fetch('/api/data')\n  const json = await result.json()\n  return json\n}",
+      "example": "const user = await fetch('/api/users/' + id).then(r => r.json())",
+      "related": [
+        "async",
+        "try...catch",
+        "Promise"
+      ]
     },
     {
       "language": "js",
@@ -6055,7 +6975,17 @@
           "CSS Box Alignment",
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "多行 flex/grid 内容在交叉轴上的整体对齐方式。与 align-items 区别：align-items 管每行内部，align-content 管行与行之间。",
+      "analogy": "就像：书架——align-items 是每层书是否对齐，align-content 是这几层书作为一个整体在书架中靠上还是居中。",
+      "scenario": "用在：多行 flex 布局的整体对齐，flex-wrap: wrap 时控制行间距分布。",
+      "template": ".grid {\n  display: flex;\n  flex-wrap: wrap;\n  align-content: center;\n}",
+      "example": "align-content: space-between; flex-wrap: wrap;",
+      "related": [
+        "align-items",
+        "justify-content",
+        "flex-wrap"
+      ]
     },
     {
       "language": "css",
@@ -6071,7 +7001,18 @@
           "CSS Box Alignment",
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "控制 flex 容器中元素在交叉轴上的对齐方式。就像调整一排人中每个人的站姿——全部垫脚（flex-start）、全部蹲下（flex-end）、对齐腰部（center）。",
+      "analogy": "就像：晾衣绳——所有衣服的领口（align-items: flex-start 顶部对齐）、衣摆（flex-end 底部对齐）、或腰线（center 居中）对齐。",
+      "scenario": "用在：按钮组垂直居中（center）、卡片内容顶部对齐（flex-start）、等高列（stretch 默认）。",
+      "template": ".row {\n  display: flex;\n  align-items: center;\n}",
+      "example": "align-items: stretch; /* 所有子元素等高 */",
+      "related": [
+        "justify-content",
+        "align-content",
+        "flex-direction",
+        "align-self"
+      ]
     },
     {
       "language": "css",
@@ -6484,7 +7425,17 @@
         "groups": [
           "CSS Backgrounds and Borders"
         ]
-      }
+      },
+      "definition": "背景的简写属性——同时设颜色、图片、位置、重复方式等。就像给房间贴墙纸——颜色、图案、铺法一次说清。",
+      "analogy": "就像：布置舞台背景——可以纯色（background-color）、贴图（background-image）、甚至渐变（linear-gradient）。",
+      "scenario": "用在：页面底色、卡片背景、hero 大图背景。常用简写一行搞定。",
+      "template": ".hero {\n  background: linear-gradient(135deg, #667eea, #764ba2);\n}",
+      "example": "background: #f5f5f5 url(\"bg.png\") center/cover no-repeat;",
+      "related": [
+        "background-color",
+        "background-image",
+        "color"
+      ]
     },
     {
       "language": "css",
@@ -6544,7 +7495,17 @@
         "groups": [
           "CSS Backgrounds and Borders"
         ]
-      }
+      },
+      "definition": "设置元素的背景颜色。就像给白纸上底色——涂上底色后再在上面画内容。",
+      "analogy": "就像：墙漆——白色墙面太单调，刷上浅灰色（background-color: #f0f0f0）立刻有质感。",
+      "scenario": "用在：卡片底色、按钮背景色、区块背景区分。",
+      "template": ".card {\n  background-color: #ffffff;\n}",
+      "example": "background-color: rgba(0, 0, 0, 0.05);",
+      "related": [
+        "color",
+        "background",
+        "opacity"
+      ]
     },
     {
       "language": "css",
@@ -6713,7 +7674,18 @@
         "groups": [
           "CSS Backgrounds and Borders"
         ]
-      }
+      },
+      "definition": "元素的边框——在元素外沿画线。就像画框——把画（内容）框起来，让画面有界限感。",
+      "analogy": "就像：相框——照片（内容）外面那圈框就是 border，可以是实线（solid）、虚线（dashed）、甚至无色。",
+      "scenario": "用在：按钮描边、输入框边框、卡片分割线、表格边框。简写：border: 粗细 样式 颜色。",
+      "template": ".box {\n  border: 1px solid #e0e0e0;\n}",
+      "example": "border: 2px solid #2563eb; border-radius: 8px;",
+      "related": [
+        "border-radius",
+        "padding",
+        "margin",
+        "outline"
+      ]
     },
     {
       "language": "css",
@@ -7454,7 +8426,17 @@
         "groups": [
           "CSS Backgrounds and Borders"
         ]
-      }
+      },
+      "definition": "给元素四角加圆角——值越大角越圆，50% 变圆形。就像把方纸四角剪成圆弧——从尖锐变柔和。",
+      "analogy": "就像：手机屏幕的圆角处理——直角看起来锐利，圆角让人感觉舒适现代化。",
+      "scenario": "用在：按钮、卡片、图片、输入框——几乎所有需要柔和视觉的元素。50% 做圆形头像。",
+      "template": ".card {\n  border-radius: 12px;\n}",
+      "example": "border-radius: 50%; /* 完美圆形 */",
+      "related": [
+        "overflow",
+        "box-shadow",
+        "border"
+      ]
     },
     {
       "language": "css",
@@ -7713,7 +8695,18 @@
           "CSS Anchor Positioning",
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "定位元素距离参照容器底部的距离。就像从地面往上量——bottom: 0 就是贴地。",
+      "analogy": "就像：海报贴墙——bottom: 20px 就是海报底边离地面 20cm。",
+      "scenario": "用在：底部固定栏、贴底弹窗、全屏覆盖。",
+      "template": ".footer {\n  position: fixed;\n  bottom: 0;\n  left: 0;\n  right: 0;\n}",
+      "example": "bottom: 0; position: sticky;",
+      "related": [
+        "top",
+        "right",
+        "left",
+        "position"
+      ]
     },
     {
       "language": "css",
@@ -7871,7 +8864,17 @@
         "groups": [
           "CSS Backgrounds and Borders"
         ]
-      }
+      },
+      "definition": "给元素加阴影，创造立体感和层次。就像灯光从侧面照过来——物体投下的影子。",
+      "analogy": "就像：卡片放在桌面上——下面有一圈淡淡的影子（box-shadow），影子越深代表卡片离桌面越高。",
+      "scenario": "用在：卡片悬浮效果、按钮立体感、弹窗遮罩、输入框聚焦态。",
+      "template": ".card {\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);\n}",
+      "example": "box-shadow: 0 4px 16px rgba(0,0,0,0.12);",
+      "related": [
+        "border-radius",
+        "border",
+        "background-color"
+      ]
     },
     {
       "language": "css",
@@ -7886,7 +8889,18 @@
         "groups": [
           "CSS Box Sizing"
         ]
-      }
+      },
+      "definition": "决定元素的宽高是否包含 padding 和 border。border-box 说「包含在里面」，content-box 说「另算」。",
+      "analogy": "就像：买房子——content-box 是实用面积（只算内容），border-box 是建筑面积（含墙体厚度）。一般全站设 border-box 更方便。",
+      "scenario": "用在：几乎所有项目的全局样式重置第一行——* { box-sizing: border-box; } 让计算尺寸更直观。",
+      "template": "*, *::before, *::after {\n  box-sizing: border-box;\n}",
+      "example": "box-sizing: border-box;",
+      "related": [
+        "width",
+        "height",
+        "padding",
+        "border"
+      ]
     },
     {
       "language": "css",
@@ -8085,7 +9099,17 @@
         "groups": [
           "CSS Color"
         ]
-      }
+      },
+      "definition": "设置文字颜色。就像选笔的颜色——你想用红笔写还是蓝笔写。",
+      "analogy": "就像：口红——color 决定文字「涂什么色号」，可以用颜色名（red）、十六进制（#ff0000）、rgb/rgba、hsl。",
+      "scenario": "用在：所有文字着色、链接颜色、图标颜色（currentColor）。",
+      "template": ".text {\n  color: #333333;\n}",
+      "example": "color: #2563eb; /* 品牌蓝 */",
+      "related": [
+        "background-color",
+        "opacity",
+        "font-size"
+      ]
     },
     {
       "language": "css",
@@ -8822,7 +9846,17 @@
         "groups": [
           "CSS Basic User Interface"
         ]
-      }
+      },
+      "definition": "鼠标移到元素上时光标的样式——pointer 是小手（可点击），default 是箭头，text 是 I 型（可选中）。",
+      "analogy": "就像：手的动作——pointer（食指☞）表示可以点，default（箭头）表示可以看，not-allowed（禁止）表示不行。",
+      "scenario": "用在：按钮（pointer）、链接（pointer）、可拖拽元素（grab/grabbing）、禁用状态（not-allowed）。",
+      "template": "button:hover {\n  cursor: pointer;\n}",
+      "example": "cursor: pointer;",
+      "related": [
+        "pointer-events",
+        "hover",
+        "user-select"
+      ]
     },
     {
       "language": "css",
@@ -8897,7 +9931,19 @@
         "groups": [
           "CSS Display"
         ]
-      }
+      },
+      "definition": "决定元素以什么方式布局——block 占一整行，inline 同行排列，flex 变弹性容器，none 完全隐藏。",
+      "analogy": "就像：书架排列——block 是竖放独占一格，inline 是平放可多本并排，flex 是自动调节间距让书整齐排列。",
+      "scenario": "用在：几乎所有布局场景——控制元素是否可见、如何排列、是否启用弹性布局。",
+      "template": ".container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}",
+      "example": "display: flex; justify-content: space-between;",
+      "related": [
+        "flex-direction",
+        "justify-content",
+        "align-items",
+        "position",
+        "visibility"
+      ]
     },
     {
       "language": "css",
@@ -9018,7 +10064,17 @@
         "groups": [
           "Filter Effects"
         ]
-      }
+      },
+      "definition": "对元素施加图形滤镜——模糊、亮度、对比度、灰度等。就像给照片加滤镜——一键调色。",
+      "analogy": "就像：美颜相机滤镜——blur(5px) 磨皮模糊、grayscale(100%) 变黑白照、brightness(120%) 提亮。",
+      "scenario": "用在：图片模糊背景、hover 变亮效果、全站灰阶模式（如纪念日）、毛玻璃效果。",
+      "template": ".blur-bg {\n  filter: blur(8px);\n}",
+      "example": "filter: grayscale(100%); opacity: 0.6;",
+      "related": [
+        "opacity",
+        "transition",
+        "background"
+      ]
     },
     {
       "language": "css",
@@ -9037,7 +10093,18 @@
         "groups": [
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "flex 子元素的三合一简写——flex-grow（放大比例）、flex-shrink（缩小比例）、flex-basis（基础尺寸）。",
+      "analogy": "就像：分蛋糕——flex: 1 意思是大家都分一样大，flex: 2 意思是这个人分的量是别人的两倍。",
+      "scenario": "用在：让子元素自动均分剩余空间，如两栏布局左固定右自适应。",
+      "template": ".content {\n  flex: 1; /* 等同于 flex: 1 1 0%; 占据所有剩余空间 */\n}",
+      "example": "flex: 0 0 200px; /* 固定 200px 不伸缩 */",
+      "related": [
+        "flex-grow",
+        "flex-shrink",
+        "flex-basis",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -9067,7 +10134,18 @@
         "groups": [
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "控制 flex 容器的主轴方向——row 水平（默认），column 垂直。就像决定队伍是横排还是竖排。",
+      "analogy": "就像：排队——row 是横排（并排站），column 是竖排（前后站）。主轴方向决定了 justify-content 的对齐方向。",
+      "scenario": "用在：导航栏（row）、列表项垂直排列（column）、响应式布局切换行列方向。",
+      "template": ".nav {\n  display: flex;\n  flex-direction: row; /* 默认 */\n}",
+      "example": "flex-direction: column; justify-content: space-between;",
+      "related": [
+        "justify-content",
+        "align-items",
+        "flex-wrap",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -9130,7 +10208,17 @@
         "groups": [
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "控制 flex 子元素是否换行。nowrap 挤在一行，wrap 超出自动换行。就像排满一行自动折到下一行。",
+      "analogy": "就像：打字——一行写满了自动换到下一行（wrap），不换行（nowrap）的话字会挤出去。",
+      "scenario": "用在：自适应卡片网格、标签列表、响应式布局中让内容自动折行。",
+      "template": ".tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}",
+      "example": "flex-wrap: wrap; gap: 12px;",
+      "related": [
+        "flex-direction",
+        "gap",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -9303,7 +10391,18 @@
         "groups": [
           "CSS Fonts"
         ]
-      }
+      },
+      "definition": "设置文字的大小。就像选择字号——标题要大（醒目），正文要适中（舒服），说明文字要小（低调）。",
+      "analogy": "就像：报纸排版——头版标题最大号、正文中号、脚注最小号。层级靠 font-size 区分。",
+      "scenario": "用在：所有文字元素——标题（大）、正文（中）、提示文字（小）。响应式用 rem/vw 做缩放。",
+      "template": "h1 { font-size: 2rem; }\np { font-size: 1rem; }\nsmall { font-size: 0.875rem; }",
+      "example": "font-size: clamp(1rem, 2.5vw, 1.5rem); /* 响应式字号 */",
+      "related": [
+        "font-weight",
+        "font-family",
+        "line-height",
+        "color"
+      ]
     },
     {
       "language": "css",
@@ -9588,7 +10687,17 @@
         "groups": [
           "CSS Fonts"
         ]
-      }
+      },
+      "definition": "文字的粗细——400 正常，700 加粗。就像马克笔的粗细——细头写字清秀，粗头写字有力。",
+      "analogy": "就像：说话音量——正常说话（400）、大声强调（700）、耳语（300）。bold = 700。",
+      "scenario": "用在：标题加粗、强调关键信息、弱化次要文字。配合 @font-face 加载对应粗细字体。",
+      "template": "strong { font-weight: 700; }\n.light { font-weight: 300; }",
+      "example": "font-weight: 600; /* 半粗，介于正常和粗体之间 */",
+      "related": [
+        "font-size",
+        "font-family",
+        "color"
+      ]
     },
     {
       "language": "css",
@@ -9636,7 +10745,17 @@
         "groups": [
           "CSS Box Alignment"
         ]
-      }
+      },
+      "definition": "flex 和 grid 容器中子元素之间的间距。就像给排队的人分配间距——人与人之间留多少空。",
+      "analogy": "就像：停车场车位之间的间隔——每个车位之间留的空白距离。替代传统的 margin 手动调间距。",
+      "scenario": "用在：替代给每个子元素单独设 margin 的笨办法，一行代码统一间距。",
+      "template": ".cards {\n  display: flex;\n  gap: 16px; /* 行列统一 */\n  /* 或 */\n  gap: 16px 24px; /* 行间距 列间距 */\n}",
+      "example": "gap: 8px;",
+      "related": [
+        "display",
+        "margin",
+        "padding"
+      ]
     },
     {
       "language": "css",
@@ -9662,7 +10781,18 @@
         "groups": [
           "CSS Grid Layout"
         ]
-      }
+      },
+      "definition": "二维布局系统——同时控制行和列的排版。比 flex 更强：flex 管一行，grid 管整张表。",
+      "analogy": "就像：Excel 表格——行和列交叉成格子，你可以指定某个元素占几行几列，跨越合并单元格。",
+      "scenario": "用在：页面整体布局（header+sidebar+content+footer）、卡牌网格、仪表盘布局。",
+      "template": ".page {\n  display: grid;\n  grid-template-columns: 200px 1fr; /* 侧栏 200px，内容自适应 */\n  grid-template-rows: auto 1fr auto; /* 头 内容 脚 */\n}",
+      "example": "display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;",
+      "related": [
+        "grid-template-columns",
+        "grid-template-rows",
+        "gap",
+        "flex"
+      ]
     },
     {
       "language": "css",
@@ -9920,7 +11050,17 @@
         "groups": [
           "CSS Grid Layout"
         ]
-      }
+      },
+      "definition": "定义 grid 网格有多少列、每列多宽。就像画表格时先画竖线——决定这一页分几列，每列多宽。",
+      "analogy": "就像：排教室座位——grid-template-columns: 1fr 1fr 1fr 意思是教室分三等列，每列坐一组人。",
+      "scenario": "用在：配合 display: grid 定义列结构，可用 px、%、fr（比例）、repeat()。",
+      "template": ".grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr); /* 三等分 */\n}",
+      "example": "grid-template-columns: 250px 1fr 1fr;",
+      "related": [
+        "grid-template-rows",
+        "grid",
+        "gap"
+      ]
     },
     {
       "language": "css",
@@ -9935,7 +11075,17 @@
         "groups": [
           "CSS Grid Layout"
         ]
-      }
+      },
+      "definition": "定义 grid 网格有多少行、每行多高。就像在表格里画横线——决定一页分几行，每行多高。",
+      "analogy": "就像：做书架——每一格（row）多高，顶格 20cm 放小书，底格 40cm 放大本。",
+      "scenario": "用在：页面布局中定义头部（auto）、内容区（1fr 自适应）、底部（auto）的行高。",
+      "template": ".page {\n  display: grid;\n  grid-template-rows: auto 1fr auto; /* 头-内容-脚 */\n}",
+      "example": "grid-template-rows: 60px 1fr 40px;",
+      "related": [
+        "grid-template-columns",
+        "grid",
+        "gap"
+      ]
     },
     {
       "language": "css",
@@ -9965,7 +11115,18 @@
         "groups": [
           "CSS Box Sizing"
         ]
-      }
+      },
+      "definition": "设置元素的高度。避免写死高度——通常让内容自然撑高更好。",
+      "analogy": "就像：水杯高度——倒多少水（内容）杯子就显多高，别把杯子高度写死，否则水满了会溢出。",
+      "scenario": "用在：全屏容器（100vh）、固定头/脚、等高的卡片、弹窗高度限制。",
+      "template": ".hero {\n  height: 100vh; /* 占满整个窗口高度 */\n}",
+      "example": "min-height: 100vh;",
+      "related": [
+        "width",
+        "max-height",
+        "min-height",
+        "overflow"
+      ]
     },
     {
       "language": "css",
@@ -10347,7 +11508,18 @@
           "CSS Box Alignment",
           "CSS Flexible Box Layout"
         ]
-      }
+      },
+      "definition": "控制 flex 容器中元素在主轴上的对齐方式。就像在一条长凳上安排几个人——居中、分两端、等距排列。",
+      "analogy": "就像：在长凳上安排人坐下——center 是挤中间，space-between 是坐两端把中间空出来，space-around 是每人周围留等量空间。",
+      "scenario": "用在：导航栏（space-between 推 logo 和菜单到两端）、居中（center）、等距排列卡片。",
+      "template": ".nav {\n  display: flex;\n  justify-content: space-between;\n}",
+      "example": "justify-content: center; align-items: center;",
+      "related": [
+        "align-items",
+        "flex-direction",
+        "gap",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -10408,7 +11580,18 @@
           "CSS Anchor Positioning",
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "定位元素距离参照容器左侧的距离。就像从墙左边往右量——left: 0 就是贴左墙。",
+      "analogy": "就像：左对齐——left: 0 意思是元素紧贴容器左边，一动也不动。",
+      "scenario": "用在：侧边栏（left: 0）、居中定位（left: 50% + translate）、悬浮元素。",
+      "template": ".sidebar {\n  position: fixed;\n  left: 0;\n  top: 0;\n  bottom: 0;\n}",
+      "example": "left: 50%; transform: translateX(-50%);",
+      "related": [
+        "top",
+        "right",
+        "bottom",
+        "position"
+      ]
     },
     {
       "language": "css",
@@ -10483,7 +11666,17 @@
         "groups": [
           "CSS Inline"
         ]
-      }
+      },
+      "definition": "行与行之间的垂直距离（行高）。就像作文本的横线格——行高是两条横线之间的距离。",
+      "analogy": "就像：笔记本的横线——行高 1.5 就是每行之间留半行空，读起来不累眼；行高 1.0 字挤在一起难读。",
+      "scenario": "用在：正文阅读舒适度（1.5~1.8）、单行文本垂直居中（line-height = height）、标题紧凑（1.2）。",
+      "template": "body {\n  line-height: 1.6;\n}",
+      "example": "line-height: 1.5;",
+      "related": [
+        "font-size",
+        "text-align",
+        "height"
+      ]
     },
     {
       "language": "css",
@@ -10582,7 +11775,18 @@
         "groups": [
           "CSS Box Model"
         ]
-      }
+      },
+      "definition": "元素外部的间距——把元素和周围元素推开。就像个人空间——你不希望别人挨你太近。",
+      "analogy": "就像：停车场车位——每个车位周围的白线就是 margin，保证车与车之间有空隙。",
+      "scenario": "用在：元素之间留白、居中（margin: 0 auto）、重置默认间距。",
+      "template": ".box {\n  margin: 16px auto; /* 上下 16px，左右居中 */\n}",
+      "example": "margin: 0 auto; max-width: 800px;",
+      "related": [
+        "padding",
+        "border",
+        "gap",
+        "box-sizing"
+      ]
     },
     {
       "language": "css",
@@ -11458,7 +12662,18 @@
         "groups": [
           "CSS Color"
         ]
-      }
+      },
+      "definition": "元素的透明度——0 完全透明看不见，1 完全不透明。就像墨镜镜片的深浅——越深（1）越看不清后面。",
+      "analogy": "就像：薄纱窗帘——opacity: 0.5 像半透窗帘，能看到后面但模糊；opacity: 0 是完全透明（消失）。",
+      "scenario": "用在：禁用状态（opacity: 0.5）、淡入动画、叠加层透明效果。注意会影响子元素！",
+      "template": ".disabled {\n  opacity: 0.5;\n  pointer-events: none;\n}",
+      "example": "opacity: 0.8; transition: opacity 0.3s;",
+      "related": [
+        "color",
+        "background-color",
+        "visibility",
+        "transition"
+      ]
     },
     {
       "language": "css",
@@ -11582,7 +12797,18 @@
         "groups": [
           "CSS Overflow"
         ]
-      }
+      },
+      "definition": "控制内容超过容器尺寸时的行为——visible 溢出可见，hidden 裁剪，scroll 加滚动条，auto 自动。",
+      "analogy": "就像：杯子——水倒多了（内容溢出），overflow: hidden 把多的藏起来，overflow: scroll 给你一个吸管（滚动条）慢慢喝。",
+      "scenario": "用在：限制卡片文字高度、滚动容器、防止移动端横向溢出、清除浮动。",
+      "template": ".scroll-box {\n  overflow-y: auto; /* 超出时自动显示竖向滚动条 */\n  max-height: 300px;\n}",
+      "example": "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
+      "related": [
+        "width",
+        "height",
+        "text-overflow",
+        "white-space"
+      ]
     },
     {
       "language": "css",
@@ -11812,7 +13038,18 @@
         "groups": [
           "CSS Box Model"
         ]
-      }
+      },
+      "definition": "元素内部的间距——内容与边框之间的填充。就像快递箱里的泡沫——保护内容不贴箱壁。",
+      "analogy": "就像：手机壳——手机（content）和壳外壁（border）之间的缓冲层就是 padding，防止内容贴边。",
+      "scenario": "用在：给按钮加内边距、卡片内容留白、输入框文字不贴边。",
+      "template": ".card {\n  padding: 24px; /* 四边统一 */\n  /* 或 */\n  padding: 16px 24px; /* 上下 左右 */\n}",
+      "example": "padding: 12px 20px; border-radius: 8px;",
+      "related": [
+        "margin",
+        "border",
+        "gap",
+        "box-sizing"
+      ]
     },
     {
       "language": "css",
@@ -12157,7 +13394,20 @@
         "groups": [
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "控制元素的定位方式——static 默认流，relative 相对自身，absolute 相对父级，fixed 相对窗口，sticky 滚动吸附。",
+      "analogy": "就像：贴便签——static 是粘在纸上固定位置，fixed 是贴在屏幕上滚动也不动，sticky 是滚动到一定位置才吸住。",
+      "scenario": "用在：弹窗定位（fixed）、下拉菜单（absolute 相对于父容器）、吸顶导航（sticky）、微调元素位置（relative）。",
+      "template": ".popup {\n  position: fixed;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}",
+      "example": "position: sticky; top: 0; z-index: 100;",
+      "related": [
+        "top",
+        "right",
+        "bottom",
+        "left",
+        "z-index",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -12356,7 +13606,18 @@
           "CSS Anchor Positioning",
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "定位元素距离参照容器右侧的距离。配合 position 使用。",
+      "analogy": "就像：教室座位——right: 0 是坐在最右边一列，紧靠右墙。",
+      "scenario": "用在：右下角悬浮按钮、侧边栏定位、fixed 全屏覆盖。",
+      "template": ".fab {\n  position: fixed;\n  right: 24px;\n  bottom: 24px;\n}",
+      "example": "right: 0; top: 0; bottom: 0; width: 300px;",
+      "related": [
+        "top",
+        "bottom",
+        "left",
+        "position"
+      ]
     },
     {
       "language": "css",
@@ -13424,7 +14685,17 @@
         "groups": [
           "CSS Text"
         ]
-      }
+      },
+      "definition": "文字的水平对齐方式——left 左对齐、center 居中、right 右对齐、justify 两端对齐。",
+      "analogy": "就像：排版——报纸是两端对齐（justify）、邀请函是居中（center）、英文文章是左对齐（left）。",
+      "scenario": "用在：标题居中、按钮文字居中、段落对齐。只对行内/行内块元素生效。",
+      "template": ".title {\n  text-align: center;\n}",
+      "example": "text-align: center;",
+      "related": [
+        "line-height",
+        "vertical-align",
+        "display"
+      ]
     },
     {
       "language": "css",
@@ -14104,7 +15375,18 @@
           "CSS Anchor Positioning",
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "定位元素距离其参照容器顶部的距离。配合 position 使用——就像从天花板往下挂东西。",
+      "analogy": "就像：挂画——top: 20px 意思是画框顶端离天花板 20px（或离参照物顶部）。",
+      "scenario": "用在：fixed 弹窗居中（top: 50%）、absolute 下拉菜单位置、sticky 吸附距离。",
+      "template": ".fixed-header {\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n}",
+      "example": "top: 50%; transform: translateY(-50%);",
+      "related": [
+        "right",
+        "bottom",
+        "left",
+        "position"
+      ]
     },
     {
       "language": "css",
@@ -14134,7 +15416,17 @@
         "groups": [
           "CSS Transforms"
         ]
-      }
+      },
+      "definition": "对元素施加变形——平移、旋转、缩放、倾斜。就像给元素拍照后修图——移动位置、转角度、放大缩小。",
+      "analogy": "就像：魔术——把一张纸平移（translate）、转一下（rotate）、拉大（scale），但它本身还是那张纸。不影响周围元素位置。",
+      "scenario": "用在：居中定位（translate(-50%,-50%)）、hover 放大效果、旋转图标、动画。",
+      "template": ".popup {\n  transform: translate(-50%, -50%);\n}",
+      "example": "transform: scale(1.05); transition: transform 0.2s;",
+      "related": [
+        "transition",
+        "animation",
+        "position"
+      ]
     },
     {
       "language": "css",
@@ -14200,7 +15492,17 @@
         "groups": [
           "CSS Transitions"
         ]
-      }
+      },
+      "definition": "让 CSS 属性变化时产生平滑过渡动画。就像灯慢慢亮起来而不是啪一下全亮——更自然更优雅。",
+      "analogy": "就像：调音量旋钮——慢慢转到合适音量（transition），而不是瞬间跳到最大吓人一跳。",
+      "scenario": "用在：hover 效果平滑过渡、弹窗淡入淡出、颜色渐变、宽度/高度变化动效。",
+      "template": ".btn {\n  transition: all 0.2s ease;\n}",
+      "example": "transition: opacity 0.3s ease, transform 0.2s;",
+      "related": [
+        "transform",
+        "opacity",
+        "animation"
+      ]
     },
     {
       "language": "css",
@@ -14474,7 +15776,17 @@
           "CSS Display",
           "Scalable Vector Graphics"
         ]
-      }
+      },
+      "definition": "控制元素是否可见——visible 可见，hidden 隐藏但保留占位空间。和 display:none 的关键区别：visibility 不改变布局。",
+      "analogy": "就像：隐身衣——人（元素）还在原地占着位置（visibility: hidden），只是看不见了。display: none 是人直接消失连位置都没了。",
+      "scenario": "用在：保留布局空间的隐藏、无障碍隐藏（屏幕阅读器仍可读）、动画中的显示/隐藏。",
+      "template": ".hidden {\n  visibility: hidden;\n}",
+      "example": "visibility: hidden; /* 原地隐身 */",
+      "related": [
+        "display",
+        "opacity",
+        "overflow"
+      ]
     },
     {
       "language": "css",
@@ -14534,7 +15846,18 @@
         "groups": [
           "CSS Box Sizing"
         ]
-      }
+      },
+      "definition": "设置元素的宽度。就像量衣服的肩宽——确定元素从左到右有多宽。",
+      "analogy": "就像：门框宽度——太窄胖子进不去（内容溢出），太宽又浪费空间。常用 max-width 设上限防过宽。",
+      "scenario": "用在：几乎所有布局——容器宽度、图片尺寸、侧边栏固定宽度。",
+      "template": ".sidebar {\n  width: 250px;\n  max-width: 100%;\n}",
+      "example": "width: min(100%, 600px); /* 不超过 600px */",
+      "related": [
+        "height",
+        "max-width",
+        "min-width",
+        "box-sizing"
+      ]
     },
     {
       "language": "css",
@@ -14654,7 +15977,16 @@
         "groups": [
           "CSS Positioned Layout"
         ]
-      }
+      },
+      "definition": "控制元素的层叠顺序——值越大越靠前（离用户越近）。就像一叠纸——z-index 决定哪张在最上面。",
+      "analogy": "就像：楼层——1楼（z-index: 1）在底下，10楼（z-index: 10）在上面。弹窗（最高）应该盖住所有内容。",
+      "scenario": "用在：弹窗/下拉菜单覆盖其他内容、固定导航栏显示在最前。需配合 position（非 static 才生效）。",
+      "template": ".modal-overlay {\n  position: fixed;\n  z-index: 1000;\n}",
+      "example": "z-index: 999; position: relative;",
+      "related": [
+        "position",
+        "opacity"
+      ]
     },
     {
       "language": "css",
@@ -15519,7 +16851,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/a"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/a",
+      "definition": "超链接——点击跳转到其他页面或位置。就像书里的「参见第X页」——引你去另一个地方。",
+      "analogy": "就像：传送门——点击一个链接（a），立刻被传送到另一个网页、文件、或页面位置。href 属性是目的地坐标。",
+      "scenario": "用在：导航链接、按钮跳转、下载文件、页面内锚点跳转（href=\"#id\"）、邮件链接（mailto:）。",
+      "template": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">链接文字</a>",
+      "example": "<a href=\"/about\">关于我们</a>",
+      "related": [
+        "<button>",
+        "<nav>",
+        "href",
+        "target"
+      ]
     },
     {
       "language": "html",
@@ -15559,7 +16902,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/article"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/article",
+      "definition": "独立、可复用的内容块——如一篇博客、一条评论、一个帖子。即使脱离页面独立存在也有完整意义。",
+      "analogy": "就像：报纸上的一篇独立报道——剪下来贴在别处也能独立阅读，不需要上下文就能理解。",
+      "scenario": "用在：博客文章、新闻列表、评论、产品卡片。每个 article 应该有自己的标题。",
+      "template": "<article class=\"post\">\n  <h2>文章标题</h2>\n  <p>文章内容...</p>\n</article>",
+      "example": "<article><h2>如何学习JavaScript</h2><p>第一步...</p></article>",
+      "related": [
+        "<section>",
+        "<div>",
+        "<h1>",
+        "<main>"
+      ]
     },
     {
       "language": "html",
@@ -15647,7 +17001,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button",
+      "definition": "可点击的按钮。就像现实中的按钮——按下去触发某个动作。和 a 的区别：a 是跳转，button 是执行操作。",
+      "analogy": "就像：电梯按钮——按下去（click），电梯就来了（触发 JS 函数）。按钮上写的是它要做什么。",
+      "scenario": "用在：表单提交、弹窗开关、复制/下载、任何需要用户点击触发 JS 的交互。",
+      "template": "<button type=\"button\" class=\"btn\" onclick=\"handleClick()\">\n  点击我\n</button>",
+      "example": "<button type=\"submit\">提交</button>",
+      "related": [
+        "<a>",
+        "<input>",
+        "<form>",
+        "onclick"
+      ]
     },
     {
       "language": "html",
@@ -15775,7 +17140,19 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/div"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/div",
+      "definition": "HTML 中最通用的容器标签。就像收纳箱——可以放任何东西，本身不影响内容语义。",
+      "analogy": "就像：快递纸箱——本身不显眼，但把东西分类装好后，搬家和整理都方便。",
+      "scenario": "用在：组合多个元素为一组、页面布局分区、配合 CSS 做卡片/面板。无自带样式，纯分组用。",
+      "template": "<div class=\"container\">\n  <div class=\"header\">...</div>\n  <div class=\"body\">...</div>\n</div>",
+      "example": "<div class=\"card\"><h2>标题</h2><p>内容</p></div>",
+      "related": [
+        "<section>",
+        "<article>",
+        "<span>",
+        "<header>",
+        "<footer>"
+      ]
     },
     {
       "language": "html",
@@ -15855,7 +17232,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/footer"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/footer",
+      "definition": "页面或区块的底部区域——通常包含版权、联系信息、底部链接。就像书的版权页——放在最后。",
+      "analogy": "就像：信件末尾的落款——署名、日期、联系方式，表示内容到此结束，这是附属信息。",
+      "scenario": "用在：页面底部版权声明、文章脚注、社交链接。和 header 呼应，一个开头一个结尾。",
+      "template": "<footer class=\"site-footer\">\n  <p>&copy; 2026 公司名称</p>\n  <nav>...</nav>\n</footer>",
+      "example": "<footer><p>© 2026 ReadCode. All rights reserved.</p></footer>",
+      "related": [
+        "<header>",
+        "<main>",
+        "<nav>",
+        "<section>"
+      ]
     },
     {
       "language": "html",
@@ -15863,7 +17251,19 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/form"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/form",
+      "definition": "表单容器——包裹输入控件并处理提交。就像银行柜台的单子——填好信息，按提交送到后台。",
+      "analogy": "就像：考试答题卡——你涂黑答案（填 input），交卷（submit）后老师批改（后端处理）。",
+      "scenario": "用在：登录/注册、搜索框、问卷、设置页。用 action 指定提交地址，method 指定 GET/POST。",
+      "template": "<form action=\"/submit\" method=\"POST\">\n  <input type=\"text\" name=\"username\">\n  <button type=\"submit\">提交</button>\n</form>",
+      "example": "<form onsubmit=\"handleLogin(event)\"><input type=\"email\"><button>登录</button></form>",
+      "related": [
+        "<input>",
+        "<button>",
+        "<label>",
+        "<textarea>",
+        "<select>"
+      ]
     },
     {
       "language": "html",
@@ -15895,7 +17295,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/Heading_Elements"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/Heading_Elements",
+      "definition": "一级标题——页面最重要的标题，通常只有一个。就像报纸头版头条——最大最醒目。",
+      "analogy": "就像：书名——一本书只有一个书名（h1），下面分章（h2）、小节（h3），形成层级结构。",
+      "scenario": "用在：页面主标题、文章标题。SEO 重要标签——告诉搜索引擎这页讲什么。",
+      "template": "<h1 class=\"page-title\">网站名称或主题</h1>",
+      "example": "<h1>ReadCode - 代码阅读工具</h1>",
+      "related": [
+        "<h2>",
+        "<h3>",
+        "<p>",
+        "<header>"
+      ]
     },
     {
       "language": "html",
@@ -15951,7 +17362,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/header"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/header",
+      "definition": "页面或区块的头部区域——通常包含 logo、导航、标题。就像报纸顶部的刊头——标明这是谁、有什么。",
+      "analogy": "就像：公司门头——上面有公司名（logo）、导航牌（nav），告诉访客这是哪、可以去哪。",
+      "scenario": "用在：页面顶部导航、文章标题区、区块头部。一个页面可有多个 header（如 article header）。",
+      "template": "<header class=\"site-header\">\n  <h1>网站名称</h1>\n  <nav>...</nav>\n</header>",
+      "example": "<header><h1>ReadCode</h1><nav><a href=\"/\">Home</a></nav></header>",
+      "related": [
+        "<footer>",
+        "<nav>",
+        "<main>",
+        "<h1>"
+      ]
     },
     {
       "language": "html",
@@ -15999,7 +17421,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/img"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/img",
+      "definition": "在页面中插入图片。就像在书里插图——让页面不只是文字，还有视觉内容。自闭合标签，不需</img>。",
+      "analogy": "就像：相框——src 是照片的存放路径，alt 是相框下面的说明牌（图片加载失败时显示）。",
+      "scenario": "用在：所有图片展示——照片、图标、logo、背景图。务必写 alt 属性（无障碍 + SEO）。",
+      "template": "<img src=\"path/to/image.jpg\" alt=\"描述文字\" loading=\"lazy\" width=\"400\">",
+      "example": "<img src=\"logo.svg\" alt=\"ReadCode Logo\">",
+      "related": [
+        "<picture>",
+        "<figure>",
+        "src",
+        "alt"
+      ]
     },
     {
       "language": "html",
@@ -16007,7 +17440,19 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/input"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/input",
+      "definition": "表单输入控件——文本框、复选框、单选、日期等。就像表格上的填空栏——用户在这里填写信息。",
+      "analogy": "就像：银行柜台的表格——姓名栏（type=\"text\"）、密码栏（type=\"password\"）、勾选框（type=\"checkbox\"），你一一填写。",
+      "scenario": "用在：登录表单、搜索框、设置面板、文件上传。自闭合标签。",
+      "template": "<input type=\"text\" name=\"username\" placeholder=\"请输入用户名\" required>",
+      "example": "<input type=\"email\" placeholder=\"your@email.com\">",
+      "related": [
+        "<form>",
+        "<label>",
+        "<button>",
+        "<textarea>",
+        "<select>"
+      ]
     },
     {
       "language": "html",
@@ -16031,7 +17476,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/label"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/label",
+      "definition": "为表单控件添加文字说明标签。就像表格里每个填空前面的提示文字——「姓名：____」。",
+      "analogy": "就像：药瓶标签——告诉你这瓶药（input）叫什么、有什么用。点击 label 会自动聚焦到对应的 input。",
+      "scenario": "用在：每个 input 都应配 label，提升可访问性（屏幕阅读器能读出标签）。for 属性关联 input 的 id。",
+      "template": "<label for=\"email\">邮箱地址</label>\n<input type=\"email\" id=\"email\">",
+      "example": "<label><input type=\"checkbox\"> 记住我</label>",
+      "related": [
+        "<input>",
+        "<form>",
+        "for",
+        "id"
+      ]
     },
     {
       "language": "html",
@@ -16047,7 +17503,16 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/li"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/li",
+      "definition": "列表项——ul 或 ol 的每一项。就像清单上的每一行——购物清单上的「苹果」就是一个 li。",
+      "analogy": "就像：菜单上的一道菜——每道菜（li）都是菜单（ul/ol）中的一个条目。不能独立于 ul/ol 使用。",
+      "scenario": "用在：ul 或 ol 内部的每个子项。可以嵌套任意内容（文字、链接、图片等）。",
+      "template": "<ul>\n  <li>第一项</li>\n  <li>第二项</li>\n</ul>",
+      "example": "<li><a href=\"/home\">首页</a></li>",
+      "related": [
+        "<ul>",
+        "<ol>"
+      ]
     },
     {
       "language": "html",
@@ -16063,7 +17528,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/main"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/main",
+      "definition": "页面的核心内容区域——每个页面只有一个 main。就像书的正文——去掉封面目录附录后剩下的精华。",
+      "analogy": "就像：餐厅的主菜——前菜（header）和甜点（footer）都是配角，main 是客人来这真正要吃的东西。",
+      "scenario": "用在：包裹页面核心内容，跳过导航和页脚的辅助信息。对无障碍和 SEO 非常重要。",
+      "template": "<main class=\"content\">\n  <h1>页面标题</h1>\n  <article>...</article>\n</main>",
+      "example": "<main><h1>欢迎</h1><p>这是主要内容。</p></main>",
+      "related": [
+        "<header>",
+        "<footer>",
+        "<article>",
+        "<section>"
+      ]
     },
     {
       "language": "html",
@@ -16119,7 +17595,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/nav"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/nav",
+      "definition": "导航区域——包含主要导航链接的容器。就像商场的导购牌——告诉你去几楼能找到什么。",
+      "analogy": "就像：地铁线路图——一目了然告诉你有哪些站（链接），怎么去到你想去的地方。",
+      "scenario": "用在：主导航菜单、面包屑、分页、侧边栏目录。屏幕阅读器可跳过导航直达内容。",
+      "template": "<nav class=\"main-nav\">\n  <ul>\n    <li><a href=\"/\">首页</a></li>\n    <li><a href=\"/blog\">博客</a></li>\n  </ul>\n</nav>",
+      "example": "<nav><a href=\"/\">Home</a> | <a href=\"/about\">About</a></nav>",
+      "related": [
+        "<header>",
+        "<ul>",
+        "<a>",
+        "<footer>"
+      ]
     },
     {
       "language": "html",
@@ -16167,7 +17654,17 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ol"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ol",
+      "definition": "有序列表——用数字标记每一项。就像步骤说明——第1步、第2步、第3步，有严格的先后顺序。",
+      "analogy": "就像：菜谱步骤——第一步切菜、第二步热油、第三步下锅，顺序不能乱，编号一目了然。",
+      "scenario": "用在：教程步骤、排行榜、操作指引、任何需要标明顺序的列举。",
+      "template": "<ol class=\"steps\">\n  <li>第一步：准备材料</li>\n  <li>第二步：混合搅拌</li>\n</ol>",
+      "example": "<ol><li>打开设置</li><li>选择主题</li><li>保存</li></ol>",
+      "related": [
+        "<ul>",
+        "<li>",
+        "<nav>"
+      ]
     },
     {
       "language": "html",
@@ -16199,7 +17696,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/p"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/p",
+      "definition": "段落标签——一块独立的文字段落。就像写文章时分段——每段之间有间距，逻辑独立。",
+      "analogy": "就像：作文的自然段——每段说一件事，段与段之间空一行，读者一眼看出文章结构。",
+      "scenario": "用在：正文内容、产品描述、文章段落。浏览器自动在 p 之间加间距。",
+      "template": "<p class=\"intro\">这是第一段文字。</p>\n<p>这是第二段文字。</p>",
+      "example": "<p>欢迎来到我的网站！</p>",
+      "related": [
+        "<div>",
+        "<span>",
+        "<br>",
+        "<h1>"
+      ]
     },
     {
       "language": "html",
@@ -16327,7 +17835,19 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/section"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/section",
+      "definition": "语义化的内容分区——比 div 更有「含义」，告诉搜索引擎和屏幕阅读器这是一个独立主题区块。",
+      "analogy": "就像：书的章节——每个 section 是一章，有自己的标题和主题，读者可快速定位到感兴趣的部分。",
+      "scenario": "用在：首页各功能区块（hero, features, pricing）、文章分段、Tab 面板。总应包含标题（h1-h6）。",
+      "template": "<section class=\"features\">\n  <h2>功能特点</h2>\n  <p>...</p>\n</section>",
+      "example": "<section id=\"about\"><h2>关于我们</h2><p>...</p></section>",
+      "related": [
+        "<div>",
+        "<article>",
+        "<header>",
+        "<footer>",
+        "<main>"
+      ]
     },
     {
       "language": "html",
@@ -16375,7 +17895,18 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/span"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/span",
+      "definition": "行内容器——类似 div 但不换行。就像在一句话里圈出几个字加特殊样式。",
+      "analogy": "就像：荧光笔——在一段文字中划出几个关键词（用 span 包裹），highlight 它们而不打断整行。",
+      "scenario": "用在：行内文字高亮、图标包裹、给部分文字加不同颜色/字体。",
+      "template": "<p>这是一段文字，其中<span class=\"highlight\">这些字</span>要特殊显示</p>",
+      "example": "<span class=\"price\">$99</span>",
+      "related": [
+        "<div>",
+        "<p>",
+        "<strong>",
+        "<em>"
+      ]
     },
     {
       "language": "html",
@@ -16431,7 +17962,19 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/table"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/table",
+      "definition": "表格——用行和列展示数据。就像 Excel 电子表格——每行是一条记录，每列是一个字段。",
+      "analogy": "就像：课程表——横排是星期几（列），竖排是第几节课（行），交叉点就是具体课程名。",
+      "scenario": "用在：展示结构化数据——用户列表、价格表、对比表。不应用于页面布局（用 grid/flex 代替）。",
+      "template": "<table>\n  <thead><tr><th>姓名</th><th>分数</th></tr></thead>\n  <tbody><tr><td>张三</td><td>95</td></tr></tbody>\n</table>",
+      "example": "<table><tr><td>A</td><td>B</td></tr></table>",
+      "related": [
+        "<tr>",
+        "<td>",
+        "<th>",
+        "<thead>",
+        "<tbody>"
+      ]
     },
     {
       "language": "html",
@@ -16543,7 +18086,17 @@
       "category": "element",
       "parent": null,
       "description": "",
-      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ul"
+      "mdn_url": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ul",
+      "definition": "无序列表——用圆点标记每一项。就像购物清单——每一项前面有个小圆点，没有先后顺序。",
+      "analogy": "就像：购物清单——苹果、香蕉、牛奶，每项前面有个小符号（默认圆点），但没有「第一、第二」的编号。",
+      "scenario": "用在：导航菜单（最常见的 ul 用法）、功能列表、标签组、任何不带编号的列举。",
+      "template": "<ul class=\"menu\">\n  <li><a href=\"/\">首页</a></li>\n  <li><a href=\"/about\">关于</a></li>\n</ul>",
+      "example": "<ul><li>功能一</li><li>功能二</li></ul>",
+      "related": [
+        "<ol>",
+        "<li>",
+        "<nav>"
+      ]
     },
     {
       "language": "html",
@@ -16617,7 +18170,17 @@
       "category": "keyword",
       "parent": null,
       "description": "别名 — 给导入的模块或上下文管理器起别名",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "给模块、函数或上下文管理器起别名。就像给朋友起外号——原名太长，取个短的好叫。",
+      "analogy": "就像：外号——「张伟」太长叫「小张」（import numpy as np），在 with open...as f 中 f 就是文件对象的外号。",
+      "scenario": "用在：import 中给模块缩写、with 中给资源命名、except 中给异常起名。",
+      "template": "import 模块名 as 别名\nfrom 模块 import 函数 as 别名\nwith 表达式 as 变量名:\n    pass",
+      "example": "import numpy as np\nimport pandas as pd",
+      "related": [
+        "import",
+        "with",
+        "from"
+      ]
     },
     {
       "language": "py",
@@ -16657,7 +18220,18 @@
       "category": "keyword",
       "parent": null,
       "description": "定义类 — 面向对象编程的基础",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "定义类——创建对象的蓝图。就像蛋糕模具——模具（class）决定了蛋糕（object）长什么样、有什么属性。",
+      "analogy": "就像：汽车设计图纸——图纸（class）定义了车有什么零件和方法，流水线按图纸生产出具体的车（instance）。",
+      "scenario": "用在：面向对象编程——封装数据和行为、创建自定义类型、组织大型程序。",
+      "template": "class 类名:\n    def __init__(self, 参数):\n        self.属性 = 参数\n\n    def 方法(self):\n        pass",
+      "example": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return \"Woof!\"",
+      "related": [
+        "def",
+        "__init__",
+        "self",
+        "import"
+      ]
     },
     {
       "language": "py",
@@ -16673,7 +18247,18 @@
       "category": "keyword",
       "parent": null,
       "description": "定义函数",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "定义函数——把一段代码打包成可复用的单元。就像给一组操作起名字，以后喊名字就执行全套。",
+      "analogy": "就像：菜谱——「番茄炒蛋怎么做」是一个 def，以后说「做番茄炒蛋」就按菜谱来一遍。",
+      "scenario": "用在：所有需要封装可复用逻辑的地方——组织代码、避免重复、让程序模块化。",
+      "template": "def 函数名(参数1, 参数2):\n    \"\"\"文档字符串\"\"\"\n    # 函数体\n    return 结果",
+      "example": "def greet(name):\n    return f\"你好, {name}\"",
+      "related": [
+        "class",
+        "return",
+        "import",
+        "lambda"
+      ]
     },
     {
       "language": "py",
@@ -16689,7 +18274,17 @@
       "category": "keyword",
       "parent": null,
       "description": "else if — 多条件分支",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "if 的补充——「否则如果」，为前面的 if 添加第二个判断条件。就像多岔路——第一条不通试第二条。",
+      "analogy": "就像：选交通工具——if 下雨→打车；elif 晴天且有公交→坐公交；else →走路。",
+      "scenario": "用在：多条件分支判断，替代多个嵌套 if。注意 elif 只在前面的条件为 False 时才被检查。",
+      "template": "if score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"",
+      "example": "if temp > 35:\n    print(\"高温\")\nelif temp > 25:\n    print(\"舒适\")",
+      "related": [
+        "if",
+        "else",
+        "match"
+      ]
     },
     {
       "language": "py",
@@ -16697,7 +18292,18 @@
       "category": "keyword",
       "parent": null,
       "description": "条件不满足时执行 / 循环正常结束后的代码",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "if/elif 条件都不成立时执行的兜底分支。就像「以上都不行，那就这样吧」——最后的默认选项。",
+      "analogy": "就像：备用方案——if 晴→去公园，elif 阴→去商场，else（以上两种都不满足）→待在家。",
+      "scenario": "用在：条件判断的最后分支，也用于 try...except...else（无异常时执行）和 for...else（循环正常结束时执行）。",
+      "template": "if 条件:\n    pass\nelse:\n    # 条件不成立时走这里\n    pass",
+      "example": "if user:\n    show_profile()\nelse:\n    show_login()",
+      "related": [
+        "if",
+        "elif",
+        "try",
+        "for"
+      ]
     },
     {
       "language": "py",
@@ -16705,7 +18311,18 @@
       "category": "keyword",
       "parent": null,
       "description": "捕获异常",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "捕获 try 块中指定的异常类型并处理。就像针对不同伤病挂不同科室——感冒挂内科，骨折挂骨科。",
+      "analogy": "就像：汽车故障灯——except ValueError（油量不足）提示加油，except ConnectionError（信号丢失）提示检查网络。不同问题不同处理。",
+      "scenario": "用在：try 块之后，对可能的异常分类处理。可捕获多种异常类型，也可用 except Exception 兜底。",
+      "template": "try:\n    pass\nexcept ValueError:\n    print(\"值错误\")\nexcept ZeroDivisionError:\n    print(\"不能除以0\")\nexcept Exception as e:\n    print(f\"其他错误: {e}\")",
+      "example": "except FileNotFoundError:\n    print(\"文件不存在\")",
+      "related": [
+        "try",
+        "finally",
+        "raise",
+        "with"
+      ]
     },
     {
       "language": "py",
@@ -16721,7 +18338,19 @@
       "category": "keyword",
       "parent": null,
       "description": "遍历可迭代对象（列表、字符串、字典等）",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "循环遍历——对序列中每个元素执行代码块。就像逐个点名——名单上每个人都要应一声「到」。",
+      "analogy": "就像：流水线质检——传送带上的产品（list 中每个 item）逐一经过质检台（for 循环体），一个不漏。",
+      "scenario": "用在：遍历列表/字典/字符串、批量处理数据、重复执行固定次数（range）。Python 的 for 是 for...in，不是传统 C 风格。",
+      "template": "for 变量 in 可迭代对象:\n    # 对每个元素执行\n    pass",
+      "example": "for name in [\"Alice\", \"Bob\", \"Charlie\"]:\n    print(f\"Hello, {name}\")",
+      "related": [
+        "while",
+        "range",
+        "break",
+        "continue",
+        "in"
+      ]
     },
     {
       "language": "py",
@@ -16729,7 +18358,17 @@
       "category": "keyword",
       "parent": null,
       "description": "从模块中导入特定函数或类",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "从模块中导入特定成员。和 import 的区别：import 导入整个模块，from...import 只拿指定的东西。",
+      "analogy": "就像：去超市——import 超市（整个店都搬来），from 超市 import 牛奶（只取一瓶牛奶）。后者直接使用，不用写超市名字。",
+      "scenario": "用在：只需要模块中某几个函数/类时，避免写模块前缀。但注意可能和当前命名空间冲突。",
+      "template": "from module_name import function_name\nfrom module_name import ClassName, another_func",
+      "example": "from datetime import datetime, timedelta\nfrom pathlib import Path",
+      "related": [
+        "import",
+        "as",
+        "def"
+      ]
     },
     {
       "language": "py",
@@ -16745,7 +18384,19 @@
       "category": "keyword",
       "parent": null,
       "description": "条件判断",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "条件判断——如果条件成立就执行代码块。就像十字路口——红灯停（if False 跳过），绿灯行（if True 执行）。",
+      "analogy": "就像：门禁系统——if 刷卡正确（True），门开；else（否则），门不开。",
+      "scenario": "用在：所有需要分支判断的地方——输入验证、权限检查、根据不同情况执行不同逻辑。",
+      "template": "if 条件:\n    # 条件为 True 时执行\n    pass\nelif 另一个条件:\n    # 第二个条件为 True 时执行\n    pass\nelse:\n    # 都不满足时执行\n    pass",
+      "example": "if score >= 60:\n    print(\"及格\")\nelse:\n    print(\"不及格\")",
+      "related": [
+        "elif",
+        "else",
+        "for",
+        "while",
+        "match"
+      ]
     },
     {
       "language": "py",
@@ -16753,7 +18404,18 @@
       "category": "keyword",
       "parent": null,
       "description": "导入模块或包",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "引入其他模块或包的代码——就像借东西，别的文件写好的功能，import 一下就能用。",
+      "analogy": "就像：图书馆借书——要用某位作者的知识（第三方库），填借书卡（import）就能把书拿到手。",
+      "scenario": "用在：文件顶部引入 Python 内置模块（os, json, datetime）或第三方库（requests, flask）。",
+      "template": "import module_name\nfrom module_name import specific_function\nimport module_name as alias",
+      "example": "import json\nfrom datetime import datetime\nimport numpy as np",
+      "related": [
+        "from",
+        "as",
+        "def",
+        "class"
+      ]
     },
     {
       "language": "py",
@@ -16777,7 +18439,18 @@
       "category": "keyword",
       "parent": null,
       "description": "创建匿名函数 — 单行小函数",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "创建匿名的一行函数——不需要 def，直接写表达式。就像便签——临时写个小公式，用完即抛。",
+      "analogy": "就像：计算器上的快捷键——\"加10\"这个操作不需要专门命名，需要时按一下就行。lambda x: x + 10。",
+      "scenario": "用在：排序 key（sorted(list, key=lambda x: x.age)）、map/filter 的简短回调、简单的数据处理。",
+      "template": "lambda 参数: 返回值表达式\n# 只能写一行表达式，不能有语句",
+      "example": "sorted(users, key=lambda u: u.age)\nadd = lambda a, b: a + b",
+      "related": [
+        "def",
+        "map",
+        "filter",
+        "sorted"
+      ]
     },
     {
       "language": "py",
@@ -16825,7 +18498,18 @@
       "category": "keyword",
       "parent": null,
       "description": "从函数返回值",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "从函数中返回值并结束函数。就像快递员出发后带回包裹——return 是带回来的结果，函数拿到结果就结束。",
+      "analogy": "就像：自动售货机——你投币选货（调函数），机器把饮料推出来（return），交易结束。没 return 的函数返回 None。",
+      "scenario": "用在：每个需要输出结果的函数末尾。一个函数可有多个 return（不同分支返回不同值）。",
+      "template": "def add(a, b):\n    return a + b\n\nresult = add(3, 5)  # result = 8",
+      "example": "def is_even(n):\n    return n % 2 == 0",
+      "related": [
+        "def",
+        "yield",
+        "print",
+        "lambda"
+      ]
     },
     {
       "language": "py",
@@ -16833,7 +18517,18 @@
       "category": "keyword",
       "parent": null,
       "description": "尝试执行可能出错的代码",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "尝试执行可能出错的代码，配合 except 捕获异常。就像戴安全帽进工地——万一出事有保护。",
+      "analogy": "就像：试衣服——try（试穿）可能合身可能不合身，不合身（except）就换一件，不会光着身子走出去（程序不崩溃）。",
+      "scenario": "用在：文件读写（可能不存在）、网络请求（可能超时）、数据转换（可能格式错误）、任何可能出错的敏感操作。",
+      "template": "try:\n    result = 可能出错的操作\nexcept 异常类型 as e:\n    # 出错时的处理\n    pass\nfinally:\n    # 无论是否出错都执行（如关闭文件）\n    pass",
+      "example": "try:\n    num = int(input(\"输入数字: \"))\nexcept ValueError:\n    print(\"请输入有效数字!\")",
+      "related": [
+        "except",
+        "finally",
+        "raise",
+        "with"
+      ]
     },
     {
       "language": "py",
@@ -16841,7 +18536,18 @@
       "category": "keyword",
       "parent": null,
       "description": "条件循环 — 条件为 True 时反复执行",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "当条件为 True 时重复执行代码块。就像「只要天还没亮就继续睡」——条件一变 False 就停止。",
+      "analogy": "就像：烧开水——while 水温 < 100度: 继续加热。一旦达到 100 度（条件变 False），自动关火。",
+      "scenario": "用在：不知道循环几次时（等用户输入、读文件直到末尾）、游戏主循环、轮询状态。注意防死循环！",
+      "template": "while 条件:\n    # 条件 True 时反复执行\n    pass",
+      "example": "while True:\n    cmd = input(\"> \")\n    if cmd == \"quit\":\n        break",
+      "related": [
+        "for",
+        "break",
+        "continue",
+        "if"
+      ]
     },
     {
       "language": "py",
@@ -16849,7 +18555,18 @@
       "category": "keyword",
       "parent": null,
       "description": "上下文管理器 — 自动管理资源（如文件打开/关闭）",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "自动管理资源的上下文管理器——进入时获取资源，退出时自动释放。就像自动门——进去自动开，出来自动关。",
+      "analogy": "就像：酒店房卡——插卡（with open）进门，走的时候拔卡自动断电关灯，不用担心忘记关（close）。",
+      "scenario": "用在：文件操作（with open 自动关闭）、数据库连接、锁管理。不用手动 try-finally-close。",
+      "template": "with open(\"file.txt\", \"r\", encoding=\"utf-8\") as f:\n    content = f.read()\n# 缩进结束，文件自动关闭",
+      "example": "with open(\"data.json\", \"r\") as f:\n    data = json.load(f)",
+      "related": [
+        "open",
+        "try",
+        "as",
+        "import"
+      ]
     },
     {
       "language": "py",
@@ -16857,7 +18574,18 @@
       "category": "keyword",
       "parent": null,
       "description": "生成器 — 逐个产生值而非一次性返回",
-      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords"
+      "mdn_url": "https://docs.python.org/zh-cn/3/reference/lexical_analysis.html#keywords",
+      "definition": "让函数变成生成器——逐个产出值而不是一次性返回。就像自动贩卖机——一次吐一个，拿完再按才吐下一个。",
+      "analogy": "就像：讲故事——说书人讲到关键处「欲知后事，且听下回分解」（yield 暂停），你下次叫他（next）再接着讲，不一次性讲完。",
+      "scenario": "用在：处理大文件逐行读取不占内存、生成无限序列、流水线数据处理。yield 比 return 更省内存。",
+      "template": "def 生成器名():\n    yield 值1\n    yield 值2\n\nfor item in 生成器名():\n    print(item)",
+      "example": "def fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b",
+      "related": [
+        "return",
+        "def",
+        "for",
+        "next"
+      ]
     },
     {
       "language": "py",
