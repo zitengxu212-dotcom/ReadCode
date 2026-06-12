@@ -229,11 +229,15 @@ function quickScanWordNames(code, language) {
       'require','module.exports',
       'map','filter','reduce','forEach','find','some','every','includes','indexOf',
       'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat','flat','flatMap',
+      'Array.isArray','Array.from','Array.of',
       'split','replace','replaceAll','trim','toUpperCase','toLowerCase','startsWith','endsWith',
-      'Object.keys','Object.values','Object.entries','Object.assign',
+      'String.fromCharCode',
+      'Object.keys','Object.values','Object.entries','Object.assign','Object.create','Object.freeze',
+      'Date.now','Date.parse','Date.UTC',
+      '.toISOString','.toLocaleString','.toLocaleDateString','.getTime','.getFullYear','.getMonth','.getDate',
       'Promise.resolve','Promise.all',
       'Math.random','Math.floor','Math.ceil','Math.round','Math.max','Math.min',
-      'parseInt','parseFloat','isNaN',
+      'parseInt','parseFloat','isNaN','Number',
       'test','exec'
     ];
     (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {

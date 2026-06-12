@@ -382,11 +382,18 @@ function quickScanWords(code, lang) {
       'map','filter','reduce','forEach','find','some','every','includes','indexOf',
       'push','pop','shift','unshift','slice','splice','sort','reverse','join','concat',
       'flat','flatMap','findIndex','findLast',
+      'Array.isArray','Array.from','Array.of',
       // String
       'split','replace','replaceAll','match','matchAll','trim','toUpperCase','toLowerCase',
       'startsWith','endsWith','padStart','padEnd','substring','charAt','charCodeAt',
+      'String.fromCharCode','String.fromCodePoint',
       // Object
       'Object.keys','Object.values','Object.entries','Object.assign','Object.create',
+      'Object.freeze','Object.seal','Object.defineProperty','Object.getPrototypeOf',
+      // Date
+      'Date.now','Date.parse','Date.UTC',
+      '.toISOString','.toLocaleString','.toLocaleDateString','.toLocaleTimeString',
+      '.getTime','.getFullYear','.getMonth','.getDate','.getHours','.getMinutes','.getSeconds',
       // Promise
       'Promise.resolve','Promise.reject','Promise.all','Promise.race',
       // Math
