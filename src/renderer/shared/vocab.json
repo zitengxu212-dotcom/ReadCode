@@ -1,0 +1,31 @@
+{
+  "js": {
+    "keywords": {
+      "core": ["function","class","return","import","export","new","yield","throw"],
+      "helper": ["if","else","for","while","do","switch","case","default","try","catch","finally","async","await","this","super","extends","typeof","instanceof","delete","void"],
+      "aux": ["const","let","var","break","continue","static","get","set","true","false","null","undefined"]
+    }
+  },
+  "py": {
+    "keywords": {
+      "core": ["def","class","import","from","return","yield","raise"],
+      "helper": ["if","elif","else","for","while","try","except","finally","with","async","await","lambda","as","assert","del"],
+      "aux": ["pass","break","continue","in","is","not","and","or","global","nonlocal","True","False","None"]
+    },
+    "api": [
+      "print","len","range","type","int","str","list","dict","set","tuple","bool",
+      "open","input","enumerate","zip","map","filter","sorted","reversed",
+      "sum","min","max","abs","round","isinstance","hasattr","getattr","setattr",
+      "super","iter","next","any","all","ord","chr","bin","hex","oct","pow","divmod",
+      "format","id","dir","vars","help","repr","callable","issubclass",
+      ".append",".extend",".insert",".remove",".pop",".clear",".index",".count",".sort",".reverse",".copy",
+      ".keys",".values",".items",".get",".update",".setdefault",
+      ".split",".join",".replace",".strip",".lower",".upper",".startswith",".endswith",".find",
+      ".read",".write",".readlines",".writelines"
+    ]
+  },
+  "html": {
+    "tags": ["div","span","p","a","button","input","form","section","header","footer","nav","main","aside","article","h1","h2","h3","h4","h5","h6","ul","ol","li","table","tr","td","th","img","video","audio","canvas","svg","select","option","textarea","label","code","pre","br","hr"],
+    "attrs": ["class","id","type","src","href","alt","title","name","value","placeholder","disabled","checked","required","readonly","style","target","rel","method","action","for","maxlength","min","max","step","rows","cols","width","height"]
+  }
+}

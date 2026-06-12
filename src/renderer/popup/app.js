@@ -309,6 +309,26 @@ function toggleWordDetail(card) {
  * Regex quick-scan: extract function calls, method calls, and keywords
  * from the first line of code. Used as instant placeholder before AI arrives.
  */
+function matchKeywords(code, kw, add) {
+  if (!kw) return;
+  ['core','helper','aux'].forEach(tier => {
+    (kw[tier] || []).forEach(word => {
+      if (code.match(new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'))) add(word, tier);
+    });
+  });
+}
+
+function matchApiCalls(code, apiList, add) {
+  if (!apiList || !apiList.length) return;
+  (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+    const name = m.replace(/\s*\($/, '').replace(/^\./, '');
+    const bare = name.replace(/^\./, '');
+    if (apiList.includes(name) || apiList.includes(bare) || apiList.includes('.' + bare)) {
+      add(name + '()', 'core');
+    }
+  });
+}
+
 function quickScanWords(code, lang) {
   if (!code) return [];
   const words = [];
@@ -320,63 +340,25 @@ function quickScanWords(code, lang) {
     words.push({ name, hint: '', importance, language: lang });
   }
 
+  const V = (typeof VOCAB !== 'undefined') ? VOCAB : {};
+
   if (lang === 'py') {
-    // Python keywords
-    // Python spec keywords (complete)
-    const pyCore = ['def','class','import','from','return','yield','raise'];
-    const pyHelper = ['if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del'];
-    const pyAux = ['pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'];
-    pyCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
-    pyHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
-    pyAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
-    // Standard built-in function calls (whitelist only)
-    const pyStdFns = [
-      'print','len','range','type','int','str','list','dict','set','tuple','bool',
-      'open','input','enumerate','zip','map','filter','sorted','reversed',
-      'sum','min','max','abs','round','isinstance','hasattr','getattr','setattr',
-      'super','iter','next','any','all','ord','chr','bin','hex','oct','pow','divmod',
-      'format','id','dir','vars','help','repr','callable','issubclass',
-      '.append','.extend','.insert','.remove','.pop','.clear','.index','.count','.sort','.reverse','.copy',
-      '.keys','.values','.items','.get','.update','.setdefault',
-      '.split','.join','.replace','.strip','.lower','.upper','.startswith','.endswith','.find',
-      '.read','.write','.readlines','.writelines'
-    ];
-    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
-      const name = m.replace(/\s*\($/, '').replace(/^\./, '');
-      if (pyStdFns.includes(name)) add(name + '()', 'core');
-    });
+    matchKeywords(code, V.py && V.py.keywords, add);
+    matchApiCalls(code, V.py && V.py.api, add);
   } else if (lang === 'html') {
-    // Standard tag names (HTML spec)
-    const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
     (code.match(/<\/?(\w+)/g) || []).forEach(t => {
       const tag = t.replace(/[<\/]/g, '');
-      if (stdTags.includes(tag)) add('<' + tag + '>', 'core');
+      if ((V.html && V.html.tags || []).includes(tag)) add('<' + tag + '>', 'core');
     });
-    // Standard attribute names (HTML spec — universal, not project-specific)
-    const stdAttrs = ['class','id','type','src','href','alt','title','name','value','placeholder','disabled','checked','required','readonly','style','target','rel','method','action','for','maxlength','min','max','step','rows','cols','width','height'];
-    stdAttrs.forEach(attr => {
+    (V.html && V.html.attrs || []).forEach(attr => {
       if (code.match(new RegExp('\\b' + attr + '\\s*='))) add(attr, 'helper');
     });
   } else if (lang === 'css') {
     (code.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, ''), 'helper'));
   } else {
-    // JS/TS — ECMAScript spec keywords (complete)
-    const jsCore = ['function','class','return','import','export','new','yield','throw'];
-    const jsHelper = ['if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void'];
-    const jsAux = ['const','let','var','break','continue','static','get','set','true','false','null','undefined'];
-    jsCore.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'core'); });
-    jsHelper.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'helper'); });
-    jsAux.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw, 'aux'); });
-
-    // Standard built-in function calls (from generated whitelist)
-    const stdFns = (typeof STD_API !== 'undefined') ? STD_API : [];
-    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
-      const name = m.replace(/\s*\($/, '').replace(/^\./, '');
-      const bare = name.replace(/^\./, '');
-      if (stdFns.includes(name) || stdFns.includes(bare) || stdFns.includes('.' + bare)) {
-        add(name + '()', 'core');
-      }
-    });
+    // JS/TS
+    matchKeywords(code, V.js && V.js.keywords, add);
+    matchApiCalls(code, V.js && V.js.api, add);
   }
 
   console.log('[Popup] quickScanWords found', words.length, ':', words.map(w => w.name).join(', '));

@@ -1,7 +1,8 @@
 const crypto = require('crypto');
 const path = require('path');
 const config = require('./config');
-const STD_API = require(path.join(__dirname, '../renderer/shared/js-std-api.json'));
+const VOCAB = require(path.join(__dirname, '../renderer/shared/vocab.json'));
+const JS_API = require(path.join(__dirname, '../renderer/shared/js-std-api.json'));
 
 // ── In-memory cache (survives until process restart) ──────────────
 const cache = new Map();
@@ -181,60 +182,42 @@ function quickScanWordNames(code, language) {
   };
 
   if (language && (language.toLowerCase().includes('python') || language === 'py')) {
-    ['def','class','import','from','return','yield','raise',
-     'if','elif','else','for','while','try','except','finally','with','async','await','lambda','as','assert','del',
-     'pass','break','continue','in','is','not','and','or','global','nonlocal','True','False','None'
-    ].forEach(kw => {
-      if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
-    });
-    // Standard built-in function calls only
-    const pyStdFns = [
-      'print','len','range','type','int','str','list','dict','set','tuple','bool',
-      'open','input','enumerate','zip','map','filter','sorted','reversed',
-      'sum','min','max','abs','round','isinstance','hasattr','getattr','setattr',
-      'super','iter','next','any','all','ord','chr','bin','hex','oct','pow','divmod',
-      'format','id','dir','vars','help','repr','callable','issubclass',
-      '.append','.extend','.insert','.remove','.pop','.clear','.index','.count','.sort','.reverse','.copy',
-      '.keys','.values','.items','.get','.update','.setdefault',
-      '.split','.join','.replace','.strip','.lower','.upper','.startswith','.endswith','.find',
-      '.read','.write','.readlines','.writelines'
-    ];
-    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
-      const n = m.replace(/\s*\($/, '').replace(/^\./, '');
-      if (pyStdFns.includes(n)) add(n + '()');
-    });
+    const pyV = VOCAB.py || {};
+    const allKw = [...(pyV.keywords.core || []), ...(pyV.keywords.helper || []), ...(pyV.keywords.aux || [])];
+    allKw.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw); });
+    matchApiCalls(code, pyV.api, add);
   } else if (language && (language.toLowerCase().includes('html'))) {
-    const stdTags = ['div','span','p','a','button','input','form','section','header','footer','nav','main','aside','article','h1','h2','h3','h4','h5','h6','ul','ol','li','table','tr','td','th','img','video','audio','canvas','svg','select','option','textarea','label','code','pre','br','hr'];
+    const hV = VOCAB.html || {};
     (code.match(/<\/?(\w+)/g) || []).forEach(t => {
       const tag = t.replace(/[<\/]/g, '');
-      if (stdTags.includes(tag)) add('<' + tag + '>');
+      if ((hV.tags || []).includes(tag)) add('<' + tag + '>');
     });
-    const stdAttrs = ['class','id','type','src','href','alt','title','name','value','placeholder','disabled','checked','required','readonly','style'];
-    stdAttrs.forEach(attr => {
+    (hV.attrs || []).forEach(attr => {
       if (code.match(new RegExp('\\b' + attr + '\\s*='))) add(attr);
     });
   } else if (language && (language.toLowerCase().includes('css'))) {
     (code.match(/([\w-]+)\s*:/g) || []).forEach(p => add(p.replace(/\s*:$/, '')));
   } else {
-    // JS/TS/JSON — ECMAScript spec keywords (complete)
-    ['function','class','return','import','export','new','yield','throw',
-     'if','else','for','while','do','switch','case','default','try','catch','finally','async','await','this','super','extends','typeof','instanceof','delete','void',
-     'const','let','var','break','continue','static','get','set','true','false','null','undefined'
-    ].forEach(kw => {
-      if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw);
-    });
-    // Standard built-in function/method calls (from generated whitelist)
-    (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
-      const n = m.replace(/\s*\($/, '').replace(/^\./, '');
-      const bare = n.replace(/^\./, '');
-      if (STD_API.includes(n) || STD_API.includes(bare) || STD_API.includes('.' + bare)) {
-        add(n + '()');
-      }
-    });
+    // JS/TS
+    const jsV = VOCAB.js || {};
+    const allKw = [...(jsV.keywords.core || []), ...(jsV.keywords.helper || []), ...(jsV.keywords.aux || [])];
+    allKw.forEach(kw => { if (code.match(new RegExp('\\b' + kw + '\\b'))) add(kw); });
+    matchApiCalls(code, JS_API, add);
   }
 
   console.log('[AI:prompt] Quick-scanned words:', words.join(', ') || '(none)');
   return words.slice(0, 8);
+}
+
+function matchApiCalls(code, apiList, add) {
+  if (!apiList || !apiList.length) return;
+  (code.match(/\b(\w[\w.]*)\s*\(/g) || []).forEach(m => {
+    const n = m.replace(/\s*\($/, '').replace(/^\./, '');
+    const bare = n.replace(/^\./, '');
+    if (apiList.includes(n) || apiList.includes(bare) || apiList.includes('.' + bare)) {
+      add(n + '()');
+    }
+  });
 }
 
 // ── Prompt builder ─────────────────────────────────────────────────
