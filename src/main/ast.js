@@ -171,8 +171,26 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   // Extract APIs: collect function calls within the selection node
   const apis = extractAPIs(node, source);
 
-  // Extract words: code tokens with importance levels
-  const words = extractWords(node, source, lang);
+  // Extract words: find a meaningful expression node (walk up from leaf)
+  let wordNode = node;
+  const exprTypes = new Set([
+    'call_expression', 'new_expression', 'await_expression',
+    'variable_declaration', 'expression_statement',
+    'assignment_expression', 'binary_expression',
+    'return_statement', 'if_statement', 'for_statement',
+    'member_expression', 'arrow_function',
+    'import_statement', 'import_from_statement',
+    'with_statement', 'raise_statement',
+    'declaration', 'rule_set', 'element', 'start_tag'
+  ]);
+  while (wordNode && wordNode.parent && !exprTypes.has(wordNode.type)) {
+    wordNode = wordNode.parent;
+  }
+  // If the expression sits inside await, expand to capture the await keyword
+  if (wordNode && wordNode.parent && wordNode.parent.type === 'await_expression') {
+    wordNode = wordNode.parent;
+  }
+  const words = extractWords(wordNode, source, lang);
 
   return {
     breadcrumb: breadcrumb || path.basename(filePath),

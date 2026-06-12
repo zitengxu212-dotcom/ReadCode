@@ -24,6 +24,11 @@ body {
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+.code-header:active {
+  cursor: grabbing;
 }
 
 .selected-code {
@@ -38,6 +43,7 @@ body {
   max-width: 280px;
   cursor: pointer;
   transition: max-width 0.25s ease;
+  -webkit-app-region: no-drag;
 }
 .selected-code.expanded {
   white-space: normal;
@@ -59,6 +65,7 @@ body {
   flex-shrink: 0;
   transition: color 0.15s, background 0.15s;
   padding: 0;
+  -webkit-app-region: no-drag;
 }
 .top-action:hover {
   color: #1A1A1A;
