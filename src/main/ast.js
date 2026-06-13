@@ -1,6 +1,14 @@
 const path = require('path');
 const fs = require('fs');
 const wts = require('web-tree-sitter');
+
+// Diagnostic log helper — writes to file so user can read without terminal
+function astLog(msg) {
+  const logPath = path.join(__dirname, '../../ast-debug.log');
+  const ts = new Date().toISOString();
+  try { fs.appendFileSync(logPath, `[${ts}] ${msg}\n`, 'utf-8'); } catch (e) {}
+  console.log(msg); // also try terminal
+}
 // Handle ESM/CJS interop difference between Node 24 (system) and Electron Node 20
 const getParser = () => wts.Parser || (wts.default && wts.default.Parser);
 const getLanguage = () => {
@@ -58,9 +66,9 @@ async function initParser() {
     try {
       const Lang = await L.load(getLangWasmPath(lang));
       languageMap[lang] = Lang;
-      console.log(`[AST] Loaded: ${lang}`);
+      astLog(`Preloaded: ${lang}`);
     } catch (e) {
-      console.log(`[AST] Failed to load ${lang}:`, e.message);
+      astLog(`Preload FAILED for ${lang}: ${e.message}`);
     }
   }
 
@@ -112,9 +120,9 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
       const L = getLanguage();
       Lang = await L.load(getLangWasmPath(lang));
       languageMap[lang] = Lang;
-      console.log(`[AST] On-demand loaded: ${lang}`);
+      astLog(`On-demand loaded: ${lang}`);
     } catch (e) {
-      console.log(`[AST] On-demand load failed for ${lang}:`, e.message);
+      astLog(`On-demand load FAILED for ${lang}: ${e.message}`);
       return {
         breadcrumb: filePath,
         tree: [{ title: '不支持的语言', desc: `暂不支持 ${language} (${e.message})`, indent: 0, selected: true }],
@@ -132,7 +140,7 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   const cursorRow = lineStart - 1; // tree-sitter uses 0-based rows
   const cursorCol = colStart;
   let node = tree.rootNode.descendantForPosition({ row: cursorRow, column: cursorCol });
-  console.log(`[AST] Language: ${lang}, root type: ${tree.rootNode.type}, node at cursor: ${node.type} "${(node.text || '').slice(0, 40)}"`);
+  astLog(`Language: ${lang}, root: ${tree.rootNode.type}, cursor: ${node.type} "${(node.text || '').slice(0, 40)}"`);
 
   // Build parent chain: walk up to find function/class/module
   const chain = [];
@@ -178,7 +186,8 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
     .filter(c => c.type !== 'selection')
     .map(c => c.name)
     .join(' ▸ ');
-  console.log(`[AST] Chain (${chain.length} nodes): breadcrumb="${breadcrumb}"`);
+  astLog(`Chain ${chain.length} nodes: ${breadcrumb}`);
+  chain.forEach((c, i) => astLog(`  [${i}] type=${c.type} name="${c.name}" desc="${c.desc}"`));
 
   // Extract APIs: collect function calls within the selection node
   const apis = extractAPIs(node, source);
@@ -378,9 +387,9 @@ async function analyzeCodeString(source, language) {
       const L = getLanguage();
       Lang = await L.load(getLangWasmPath(lang));
       languageMap[lang] = Lang;
-      console.log(`[AST] On-demand loaded: ${lang}`);
+      astLog(`On-demand loaded: ${lang}`);
     } catch (e) {
-      console.log(`[AST] On-demand load failed for ${lang}:`, e.message);
+      astLog(`On-demand load FAILED for ${lang}: ${e.message}`);
       return {
         breadcrumb: '(粘贴代码)',
         tree: [{ type: 'selection', name: '代码片段', desc: `语言: ${language}`, indent: 0, selected: true }],
