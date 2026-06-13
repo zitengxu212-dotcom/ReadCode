@@ -27,20 +27,18 @@ function getCoreWasmPath() {
 }
 
 function getLangWasmPath(lang) {
+  // Use individual npm packages (compatible with web-tree-sitter v0.26+)
   const map = {
-    'javascript': 'tree-sitter-javascript.wasm',
-    'typescript': 'tree-sitter-typescript.wasm',
-    'tsx': 'tree-sitter-tsx.wasm',
-    'python': 'tree-sitter-python.wasm',
-    'html': 'tree-sitter-html.wasm',
-    'css': 'tree-sitter-css.wasm',
+    'javascript': path.join(WASM_DIR, 'tree-sitter-javascript', 'tree-sitter-javascript.wasm'),
+    'typescript': path.join(WASM_DIR, 'tree-sitter-typescript', 'tree-sitter-typescript.wasm'),
+    'tsx': path.join(WASM_DIR, 'tree-sitter-typescript', 'tree-sitter-tsx.wasm'),
+    'python': path.join(WASM_DIR, 'tree-sitter-python', 'tree-sitter-python.wasm'),
+    'html': path.join(WASM_DIR, 'tree-sitter-html', 'tree-sitter-html.wasm'),
+    'css': path.join(WASM_DIR, 'tree-sitter-css', 'tree-sitter-css.wasm'),
     'json': path.join(WASM_DIR, 'tree-sitter-json', 'tree-sitter-json.wasm'),
-    'typescriptreact': 'tree-sitter-tsx.wasm'
+    'typescriptreact': path.join(WASM_DIR, 'tree-sitter-typescript', 'tree-sitter-tsx.wasm')
   };
-  const file = map[lang] || map[map[lang]] || `tree-sitter-${lang}.wasm`;
-  // If already an absolute path (e.g. dedicated npm package), return directly
-  if (path.isAbsolute(file)) return file;
-  return path.join(WASM_DIR, 'tree-sitter-wasms', 'out', file);
+  return map[lang] || path.join(WASM_DIR, 'tree-sitter-wasms', 'out', `tree-sitter-${lang}.wasm`);
 }
 
 /**
@@ -68,7 +66,7 @@ async function initParser() {
       languageMap[lang] = Lang;
       astLog(`Preloaded: ${lang}`);
     } catch (e) {
-      astLog(`Preload FAILED for ${lang}: ${e.message}`);
+      astLog(`Preload FAILED for ${lang}: ${e && e.message ? e.message : String(e)}`);
     }
   }
 
