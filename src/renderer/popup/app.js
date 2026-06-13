@@ -140,6 +140,9 @@ function renderPhase1(data) {
   document.getElementById('summary-text').style.display = 'none';
   document.getElementById('detail-skeleton').style.display = '';
   document.getElementById('detail-body').style.display = 'none';
+
+  // Record view to history immediately (before AI result arrives)
+  recordCurrentView(data, lang, code, quickWords);
 }
 
 // ── Phase 2: AI Result (async) ────────────────────────────────────
@@ -470,6 +473,65 @@ function renderLineDetail(md) {
   return html;
 }
 
+// ── History Recording (called on popup open) ──────────────────────
+function recordCurrentView(data, lang, code, quickWords) {
+  try {
+    const now = new Date().toLocaleString('zh-CN');
+    const isoNow = new Date().toISOString();
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const title = extractTitle(data);
+
+    // Parents from AST
+    const parents = [];
+    if (data.ast && data.ast.tree) {
+      data.ast.tree.forEach(n => {
+        parents.push({
+          name: n.name || '',
+          desc: n.desc || '',
+          active: n.selected || false,
+          file: n.meta || ''
+        });
+      });
+    }
+
+    // Normalize words
+    const words = (quickWords || []).map(w =>
+      typeof w === 'string' ? { name: w, hint: '', importance: 'helper' } : w
+    );
+
+    const state = getState();
+
+    // Add history entry
+    state.history.unshift({
+      id: generateUUID(),
+      code, language: lang, title,
+      summary: '', detail: '',  // filled later by AI
+      words, parents,
+      file: data.filePath || '',
+      time: now, viewedAt: isoNow
+    });
+    if (state.history.length > 200) state.history = state.history.slice(0, 200);
+
+    // Record view stats
+    state.stats.today = (state.stats.today || 0) + 1;
+    if (words.length) {
+      words.forEach(w => {
+        const name = w.name || w;
+        state.stats.wordFrequency[name] = (state.stats.wordFrequency[name] || 0) + 1;
+      });
+    }
+    if (lang) {
+      state.stats.languageDistribution[lang] = (state.stats.languageDistribution[lang] || 0) + 1;
+    }
+    state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
+
+    console.log('[Popup] Recording view to history — total:', state.history.length);
+    saveState(state);
+  } catch (e) {
+    console.log('[Popup] History record error:', e);
+  }
+}
+
 // ── Favorite Persistence ───────────────────────────────────────────
 async function saveCurrentFavorite() {
   console.log('[Popup] saveCurrentFavorite() called, codeData:', !!codeData);
@@ -511,12 +573,10 @@ async function saveCurrentFavorite() {
     const title = extractTitle(codeData);
     const now = new Date().toLocaleString('zh-CN');
     const isoNow = new Date().toISOString();
-    const todayKey = new Date().toISOString().slice(0, 10);
 
-    // ── Batch all state modifications, then save ONCE ────────────────
+    // ── Add to favorites only (history already recorded on popup open) ─
     const state = getState();
 
-    // Add favorite (dedup by code prefix)
     const codePrefix = (code || '').slice(0, 80);
     if (!state.favorites.some(f => (f.code || '').slice(0, 80) === codePrefix)) {
       state.favorites.unshift({
@@ -527,29 +587,7 @@ async function saveCurrentFavorite() {
     }
     state.stats.total = state.favorites.length;
 
-    // Add history
-    state.history.unshift({
-      id: generateUUID(),
-      code, language: lang, title, summary, detail, words, parents,
-      file: codeData.filePath || '', time: now, viewedAt: isoNow
-    });
-    if (state.history.length > 200) state.history = state.history.slice(0, 200);
-
-    // Record view stats
-    state.stats.today = (state.stats.today || 0) + 1;
-    if (words && words.length) {
-      words.forEach(w => {
-        const name = w.name || w;
-        state.stats.wordFrequency[name] = (state.stats.wordFrequency[name] || 0) + 1;
-      });
-    }
-    if (lang) {
-      state.stats.languageDistribution[lang] = (state.stats.languageDistribution[lang] || 0) + 1;
-    }
-    state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
-
-    // Persist once — single IPC call, single broadcast
-    console.log('[Popup] About to await saveState, favorites:', state.favorites.length, 'history:', state.history.length);
+    console.log('[Popup] About to await saveState, favorites:', state.favorites.length);
     await saveState(state);
     console.log('[Popup] saveState completed');
   } catch (e) {
