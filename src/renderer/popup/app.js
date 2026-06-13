@@ -371,16 +371,13 @@ function toggleWordCommand(btn, hasWordbank) {
     const isSaved = btn.classList.contains('saved');
     const wordName = btn.getAttribute('data-word-name');
     if (!wordName) return;
-    const card = btn.closest('.word-card');
 
     if (isSaved) {
       btn.classList.remove('saved');
-      btn.querySelector('i').setAttribute('data-lucide', 'plus');
       btn.title = '加入命令库';
       removeCommand(wordName);
     } else {
       btn.classList.add('saved');
-      btn.querySelector('i').setAttribute('data-lucide', 'check');
       btn.title = '已加入命令库';
 
       // Get wordbank data if available
@@ -390,8 +387,15 @@ function toggleWordCommand(btn, hasWordbank) {
       addWordToCommands(wordName, lang, wb);
     }
 
+    // Replace icon: remove old svg, insert new <i>, re-render Lucide
+    const oldSvg = btn.querySelector('svg');
+    if (oldSvg) oldSvg.remove();
+    const iconName = isSaved ? 'plus' : 'check';
+    const newIcon = document.createElement('i');
+    newIcon.setAttribute('data-lucide', iconName);
+    btn.appendChild(newIcon);
     lucide.createIcons({
-      attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+      attrs: { 'stroke-width': '1.2', width: '14', height: '14', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
     });
   } catch (e) {
     console.log('[Popup] toggleWordCommand error:', e);

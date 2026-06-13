@@ -202,7 +202,7 @@ body {
 .word-add.saved {
   color: #2563EB;
 }
-.word-add i {
+.word-add svg {
   width: 14px;
   height: 14px;
 }
