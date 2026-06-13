@@ -55,14 +55,20 @@ function saveState(state) {
     state.version = 2;
     _state = state;
   }
-  // Persist via IPC to main process
+  // Persist via IPC to main process (returns Promise for callers that need to await)
+  let promise = Promise.resolve();
   if (window.readcode && window.readcode.saveState) {
-    window.readcode.saveState(JSON.parse(JSON.stringify(_state))).catch(() => {});
+    promise = window.readcode.saveState(JSON.parse(JSON.stringify(_state)))
+      .catch(err => {
+        console.error('[Store] IPC saveState failed:', err);
+        throw err;
+      });
   }
   // Also write to localStorage for offline resilience
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(_state));
-  } catch (e) { /* ignore */ }
+  } catch (e) { console.error('[Store] localStorage saveState failed:', e); }
+  return promise;
 }
 
 // ── localStorage fallback ─────────────────────────────────────────

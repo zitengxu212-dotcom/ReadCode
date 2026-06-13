@@ -473,7 +473,7 @@ function renderLineDetail(md) {
 }
 
 // ── Favorite Persistence ───────────────────────────────────────────
-function saveCurrentFavorite() {
+async function saveCurrentFavorite() {
   if (!codeData) return;
   try {
     const lang = getLangFromPath(codeData.filePath || '', codeData.language);
@@ -550,7 +550,7 @@ function saveCurrentFavorite() {
     state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
 
     // Persist once — single IPC call, single broadcast
-    saveState(state);
+    await saveState(state);
   } catch (e) {
     console.log('[Popup] Save error:', e);
   }
