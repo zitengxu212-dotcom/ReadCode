@@ -69,3 +69,58 @@ emoji 在不同操作系统/字体下渲染效果不一致（Windows 彩色、ma
 
 ### 关联
 - [[RULE-01]] 启动/退出路径对称设计
+
+---
+
+## RULE-04 · Lucide createIcons() 后会替换 <i> 为 <svg>，禁止再 querySelector('i') · 2026-06-14
+
+### 现象
+弹窗中点击收藏星标按钮，`saveCurrentFavorite()` 从未执行。弹窗无任何 UI 错误提示。
+
+### 直接原因
+`this.querySelector('i')` 返回 `null`，`null.setAttribute(...)` 抛出 TypeError，异常发生在业务逻辑之前。
+
+### 根因分析
+Lucide `createIcons()` 将 `<i data-lucide="star">` 的 innerHTML 替换为 `<svg>...</svg>`。在某些 Lucide 版本/配置下，甚至整个 `<i>` 元素被替换。
+
+**错误假设**：Lucide 只修改 innerHTML，`<i>` 标签本身仍可被 querySelector 找到。
+
+实际行为：不同版本行为不一致，但 `querySelector('i')` 返回 null 是已知风险。
+
+### 戒律
+**任何在 Lucide `createIcons()` 执行之后的代码，禁止通过 `querySelector('i')` 或 `querySelector('[data-lucide]')` 查找已被 Lucide 渲染过的图标元素。**
+
+正确做法：
+1. 操作容器元素（button/div）的 class，用 CSS 驱动图标颜色/大小变化
+2. 如需查找图标，用 `querySelector('svg')`（Lucide 渲染后的产物）
+3. CSS 选择器同步改为 `.parent svg { ... }`，不要写 `.parent i { ... }`
+
+### 关联
+- [[RULE-02]] 样式变更检查 JS 动态 DOM（同一类"静态分析看不到运行时 DOM 变化"问题）
+- [[RULE-05]] 弹窗调试必须先开 Console
+
+---
+
+## RULE-05 · 弹窗/副窗口调试必须第一时间打开 Console · 2026-06-14
+
+### 现象
+弹窗中 JS 异常完全静默——无红色报错弹层、无 toast、无任何用户可见提示。Bug 存在数日未被发现，直到手动 `Ctrl+Shift+I` 打开 Console 才看到 `Uncaught TypeError`。
+
+### 根因分析
+Electron 的 BrowserWindow（特别是 `frame: false` 的弹窗）没有浏览器地址栏，也没有默认的错误展示机制。JS 异常仅写入 Console，而 Console 需要手动打开。
+
+**错误假设**：代码逻辑看起来正确 → 问题一定在 IPC/架构层 → 排查了两轮复杂方案。
+
+**实际情况**：一个 `querySelector` 返回 null 的简单 DOM 错误，但因为 Console 没开，完全不可见。
+
+### 戒律
+**弹窗/副窗口出现任何异常行为时，第一步不是分析代码逻辑——而是打开该窗口的 DevTools Console（`Ctrl+Shift+I`），查看是否有红色错误。** 确认 Console 无异常后，再开始分析逻辑。
+
+开发阶段建议：
+1. 弹窗创建后自动 `openDevTools({ mode: 'detach' })`（调试期临时开启）
+2. 关键路径加 `console.log` 而非仅依赖静态分析
+3. 事件处理函数第一行加 try-catch 并 `console.error` 输出
+
+### 关联
+- [[RULE-04]] Lucide DOM 替换（本次 Bug A 的根因）
+- [[RULE-02]] 样式变更检查 JS 动态 DOM
