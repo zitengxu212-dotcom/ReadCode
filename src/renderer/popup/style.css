@@ -95,7 +95,7 @@ body {
   color: #1A1A1A;
   background: rgba(0,0,0,0.04);
 }
-.top-action i {
+.top-action svg {
   width: 16px;
   height: 16px;
 }

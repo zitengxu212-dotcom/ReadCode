@@ -104,16 +104,11 @@ document.getElementById('selected-code').addEventListener('click', function() {
 // ── Bookmark Toggle ────────────────────────────────────────────────
 document.getElementById('btn-bookmark').addEventListener('click', function() {
   isFaved = !isFaved;
-  const icon = this.querySelector('i');
   if (isFaved) {
     this.classList.add('active');
-    icon.setAttribute('data-lucide', 'star');
   } else {
     this.classList.remove('active');
-    icon.setAttribute('data-lucide', 'star');
   }
-  // Re-render icon
-  lucide.createIcons({ attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } });
 
   if (isFaved && codeData) {
     console.log('[Popup] Star clicked, calling saveCurrentFavorite');
