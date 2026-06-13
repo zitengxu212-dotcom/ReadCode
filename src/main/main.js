@@ -60,6 +60,13 @@ function createKnowledgeWindow() {
   });
 
   knowledgeWindow.loadFile(path.join(__dirname, '../renderer/knowledge-base/index.html'));
+
+  // Close popup when main window closes (so app can quit)
+  knowledgeWindow.on('close', () => {
+    if (popupWindow && !popupWindow.isDestroyed()) {
+      popupWindow.close();
+    }
+  });
 }
 
 function createPopupWindow(x, y, codeData) {
@@ -93,12 +100,6 @@ function createPopupWindow(x, y, codeData) {
 
   popupWindow.webContents.once('did-finish-load', () => {
     popupWindow.webContents.send('explain-code', codeData);
-  });
-
-  popupWindow.on('blur', () => {
-    if (popupWindow && !popupWindow.isDestroyed()) {
-      popupWindow.close();
-    }
   });
 
   // Save position when dragged

@@ -17,8 +17,7 @@ async function init() {
     window.readcode.onStateChanged((newState) => {
       console.log('[App] State updated from other window');
       state = newState;
-      refreshPanel(activePanel);
-      renderHotStats();
+      renderAll();
     });
   }
 }

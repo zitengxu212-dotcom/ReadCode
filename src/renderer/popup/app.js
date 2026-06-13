@@ -509,33 +509,48 @@ function saveCurrentFavorite() {
       });
     }
 
-    addFavorite({
-      code: code,
-      language: lang,
-      title: extractTitle(codeData),
-      summary: summary,
-      detail: detail,
-      words: words,
-      parents: parents,
-      file: codeData.filePath || '',
-      time: new Date().toLocaleString('zh-CN'),
-      addedAt: new Date().toISOString()
-    });
+    const title = extractTitle(codeData);
+    const now = new Date().toLocaleString('zh-CN');
+    const isoNow = new Date().toISOString();
+    const todayKey = new Date().toISOString().slice(0, 10);
 
-    addHistory({
-      code: code,
-      language: lang,
-      title: extractTitle(codeData),
-      summary: summary,
-      detail: detail,
-      words: words,
-      parents: parents,
-      file: codeData.filePath || '',
-      time: new Date().toLocaleString('zh-CN'),
-      viewedAt: new Date().toISOString()
-    });
+    // ── Batch all state modifications, then save ONCE ────────────────
+    const state = getState();
 
-    recordView(lang, words);
+    // Add favorite (dedup by code prefix)
+    const codePrefix = (code || '').slice(0, 80);
+    if (!state.favorites.some(f => (f.code || '').slice(0, 80) === codePrefix)) {
+      state.favorites.unshift({
+        id: generateUUID(),
+        code, language: lang, title, summary, detail, words, parents,
+        file: codeData.filePath || '', time: now, addedAt: isoNow
+      });
+    }
+    state.stats.total = state.favorites.length;
+
+    // Add history
+    state.history.unshift({
+      id: generateUUID(),
+      code, language: lang, title, summary, detail, words, parents,
+      file: codeData.filePath || '', time: now, viewedAt: isoNow
+    });
+    if (state.history.length > 200) state.history = state.history.slice(0, 200);
+
+    // Record view stats
+    state.stats.today = (state.stats.today || 0) + 1;
+    if (words && words.length) {
+      words.forEach(w => {
+        const name = w.name || w;
+        state.stats.wordFrequency[name] = (state.stats.wordFrequency[name] || 0) + 1;
+      });
+    }
+    if (lang) {
+      state.stats.languageDistribution[lang] = (state.stats.languageDistribution[lang] || 0) + 1;
+    }
+    state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
+
+    // Persist once — single IPC call, single broadcast
+    saveState(state);
   } catch (e) {
     console.log('[Popup] Save error:', e);
   }
