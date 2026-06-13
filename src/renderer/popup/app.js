@@ -116,7 +116,10 @@ document.getElementById('btn-bookmark').addEventListener('click', function() {
   lucide.createIcons({ attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } });
 
   if (isFaved && codeData) {
+    console.log('[Popup] Star clicked, calling saveCurrentFavorite');
     saveCurrentFavorite();
+  } else {
+    console.log('[Popup] Star clicked but skip save — isFaved:', isFaved, 'codeData:', !!codeData);
   }
 });
 
@@ -474,6 +477,7 @@ function renderLineDetail(md) {
 
 // ── Favorite Persistence ───────────────────────────────────────────
 async function saveCurrentFavorite() {
+  console.log('[Popup] saveCurrentFavorite() called, codeData:', !!codeData);
   if (!codeData) return;
   try {
     const lang = getLangFromPath(codeData.filePath || '', codeData.language);
@@ -550,7 +554,9 @@ async function saveCurrentFavorite() {
     state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
 
     // Persist once — single IPC call, single broadcast
+    console.log('[Popup] About to await saveState, favorites:', state.favorites.length, 'history:', state.history.length);
     await saveState(state);
+    console.log('[Popup] saveState completed');
   } catch (e) {
     console.log('[Popup] Save error:', e);
   }

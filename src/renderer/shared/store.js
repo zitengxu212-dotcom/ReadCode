@@ -51,6 +51,7 @@ function getState() {
 }
 
 function saveState(state) {
+  console.log('[Store] saveState() called, IPC available:', !!(window.readcode && window.readcode.saveState));
   if (state) {
     state.version = 2;
     _state = state;
@@ -59,6 +60,7 @@ function saveState(state) {
   let promise = Promise.resolve();
   if (window.readcode && window.readcode.saveState) {
     promise = window.readcode.saveState(JSON.parse(JSON.stringify(_state)))
+      .then(() => { console.log('[Store] IPC saveState succeeded'); })
       .catch(err => {
         console.error('[Store] IPC saveState failed:', err);
         throw err;
