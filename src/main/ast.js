@@ -71,6 +71,7 @@ async function initParser() {
  * Map VSCode language ID to tree-sitter language name.
  */
 function normalizeLanguage(vscodeLangId) {
+  const id = (vscodeLangId || '').toLowerCase();
   const map = {
     'javascript': 'javascript',
     'javascriptreact': 'javascript',
@@ -84,11 +85,11 @@ function normalizeLanguage(vscodeLangId) {
     'jsonl': 'json'
   };
   // Fallback: if language ID contains substring match
-  if (map[vscodeLangId]) return map[vscodeLangId];
+  if (map[id]) return map[id];
   for (const [key, val] of Object.entries(map)) {
-    if (vscodeLangId.includes(key) || key.includes(vscodeLangId)) return val;
+    if (id.includes(key) || key.includes(id)) return val;
   }
-  return vscodeLangId;
+  return id;
 }
 
 /**
