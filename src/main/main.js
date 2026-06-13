@@ -114,6 +114,7 @@ function createPopupWindow(x, y, codeData) {
 
 // Handle explain requests from HTTP server
 async function handleExplainRequest(codeData) {
+  try { fs.appendFileSync(startupLogPath, `[${new Date().toISOString()}] F6: lang="${codeData.language}" file="${codeData.filePath}"\n`, 'utf-8'); } catch (e) {}
   const { screen } = require('electron');
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: displayW, height: displayH } = primaryDisplay.workAreaSize;
@@ -189,6 +190,11 @@ ipcMain.handle('save-state', (event, newState) => {
   saveAppState(newState);
   return appState;
 });
+
+// Startup log
+const startupLogPath = path.join(__dirname, '../../ast-debug.log');
+const startupTs = new Date().toISOString();
+try { fs.appendFileSync(startupLogPath, `[${startupTs}] APP STARTED\n`, 'utf-8'); } catch (e) {}
 
 // App lifecycle
 app.whenReady().then(() => {
