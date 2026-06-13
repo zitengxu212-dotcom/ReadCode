@@ -5,3 +5,4 @@ dist/
 .DS_Store
 Thumbs.db
 start.ps1
+.codegraph/
