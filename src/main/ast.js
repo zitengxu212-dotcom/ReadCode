@@ -105,13 +105,22 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   await initParser();
 
   const lang = normalizeLanguage(language);
-  const Lang = languageMap[lang];
+  let Lang = languageMap[lang];
   if (!Lang) {
-    return {
-      breadcrumb: filePath,
-      tree: [{ title: '不支持的语言', desc: `暂不支持 ${language}`, indent: 0, selected: true }],
-      apis: []
-    };
+    // Try on-demand load (preload may have failed silently)
+    try {
+      const L = getLanguage();
+      Lang = await L.load(getLangWasmPath(lang));
+      languageMap[lang] = Lang;
+      console.log(`[AST] On-demand loaded: ${lang}`);
+    } catch (e) {
+      console.log(`[AST] On-demand load failed for ${lang}:`, e.message);
+      return {
+        breadcrumb: filePath,
+        tree: [{ title: '不支持的语言', desc: `暂不支持 ${language} (${e.message})`, indent: 0, selected: true }],
+        apis: []
+      };
+    }
   }
 
   // Read and parse
@@ -123,6 +132,7 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
   const cursorRow = lineStart - 1; // tree-sitter uses 0-based rows
   const cursorCol = colStart;
   let node = tree.rootNode.descendantForPosition({ row: cursorRow, column: cursorCol });
+  console.log(`[AST] Language: ${lang}, root type: ${tree.rootNode.type}, node at cursor: ${node.type} "${(node.text || '').slice(0, 40)}"`);
 
   // Build parent chain: walk up to find function/class/module
   const chain = [];
@@ -168,6 +178,7 @@ async function analyzeSelection(filePath, language, lineStart, colStart) {
     .filter(c => c.type !== 'selection')
     .map(c => c.name)
     .join(' ▸ ');
+  console.log(`[AST] Chain (${chain.length} nodes): breadcrumb="${breadcrumb}"`);
 
   // Extract APIs: collect function calls within the selection node
   const apis = extractAPIs(node, source);
@@ -360,13 +371,22 @@ async function analyzeCodeString(source, language) {
   await initParser();
 
   const lang = normalizeLanguage(language);
-  const Lang = languageMap[lang];
+  let Lang = languageMap[lang];
   if (!Lang) {
-    return {
-      breadcrumb: '(粘贴代码)',
-      tree: [{ type: 'selection', name: '代码片段', desc: `语言: ${language}`, indent: 0, selected: true }],
-      apis: []
-    };
+    // Try on-demand load
+    try {
+      const L = getLanguage();
+      Lang = await L.load(getLangWasmPath(lang));
+      languageMap[lang] = Lang;
+      console.log(`[AST] On-demand loaded: ${lang}`);
+    } catch (e) {
+      console.log(`[AST] On-demand load failed for ${lang}:`, e.message);
+      return {
+        breadcrumb: '(粘贴代码)',
+        tree: [{ type: 'selection', name: '代码片段', desc: `语言: ${language}`, indent: 0, selected: true }],
+        apis: []
+      };
+    }
   }
 
   parser.setLanguage(Lang);
