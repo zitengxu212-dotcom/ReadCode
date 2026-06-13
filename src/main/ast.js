@@ -380,7 +380,7 @@ async function analyzeCodeString(source, language) {
         chain.push({
           type: child.type,
           name: extractName(child, source),
-          desc: nodeTypeLabel(child.type),
+          desc: nodeTypeLabel(child.type, child),
           startRow: child.startPosition.row + 1,
           indent: chain.length * 16,
           selected: false

@@ -426,7 +426,7 @@ function renderParents(ast) {
   const treeView = document.getElementById('tree-view');
 
   if (!ast || !ast.tree || ast.tree.length === 0) {
-    breadcrumb.textContent = '(无法识别父级结构)';
+    breadcrumb.textContent = '(无法识别层级结构)';
     treeView.innerHTML = '<span style="font-size:12px;color:#9B9B9B">无父级上下文</span>';
     return;
   }
