@@ -198,6 +198,12 @@ function renderAIError(msg) {
   const body = document.getElementById('detail-body');
   body.innerHTML = '<p style="color:#9B9B9B;font-size:12px">AI 解释暂时不可用，请检查 API Key 配置或网络连接</p>';
   body.style.display = '';
+
+  // Clear loading state on word cards
+  document.querySelectorAll('.word-hint.loading').forEach(hint => {
+    hint.classList.remove('loading');
+    hint.textContent = '(AI 未响应)';
+  });
 }
 
 function renderAIDisabled() {
@@ -211,6 +217,12 @@ function renderAIDisabled() {
   const body = document.getElementById('detail-body');
   body.innerHTML = '<p style="color:#9B9B9B;font-size:12px">在知识库窗口设置中配置 OpenAI / Claude / Ollama API Key，即可开启 AI 解释功能</p>';
   body.style.display = '';
+
+  // Clear loading state on word cards
+  document.querySelectorAll('.word-hint.loading').forEach(hint => {
+    hint.classList.remove('loading');
+    hint.textContent = '(需要 AI)';
+  });
 }
 
 // ── Layer 1: Code Header ───────────────────────────────────────────
