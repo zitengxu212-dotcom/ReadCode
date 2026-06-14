@@ -6,8 +6,8 @@
     "author": "ReadCode",
     "license": "MIT",
     "scripts": {
-        "start": "powershell -Command \"& '.\\node_modules\\electron\\dist\\electron.exe' .\"",
-        "dev": "powershell -Command \"& '.\\node_modules\\electron\\dist\\electron.exe' . --dev\"",
+        "start": "powershell -Command \"$env:ELECTRON_RUN_AS_NODE = $null; & '.\\node_modules\\electron\\dist\\electron.exe' .\"",
+        "dev": "powershell -Command \"$env:ELECTRON_RUN_AS_NODE = $null; & '.\\node_modules\\electron\\dist\\electron.exe' . --dev\"",
         "build": "electron-builder",
         "pack": "electron-builder --dir"
     },

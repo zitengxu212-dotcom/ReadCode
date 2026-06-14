@@ -124,3 +124,41 @@ Electron 的 BrowserWindow（特别是 `frame: false` 的弹窗）没有浏览�
 ### 关联
 - [[RULE-04]] Lucide DOM 替换（本次 Bug A 的根因）
 - [[RULE-02]] 样式变更检查 JS 动态 DOM
+
+---
+
+## RULE-06 · 启动 Electron 前必须清除 ELECTRON_RUN_AS_NODE · 2026-06-14
+
+### 现象
+启动报 `TypeError: Cannot read properties of undefined (reading 'getPath')`，`require('electron')` 返回 exe 路径字符串（`E:\...\electron.exe`）而非 API 对象。`process.type` 为 `undefined`（正常应为 `'browser'`）。
+
+### 直接原因
+环境变量 `ELECTRON_RUN_AS_NODE=1` 被设置。Electron 检测到该变量后以纯 Node.js 模式运行，不初始化原生绑定、不注册内部 `electron` 模块，`require('electron')` 穿透到 npm 包返回路径字符串。
+
+### 根因分析
+VSCode 终端或其他工具可能在会话级别设置了 `ELECTRON_RUN_AS_NODE=1`。该变量本意是让 Electron 作为 Node.js 运行时执行脚本（如构建工具集成），但会禁用整个 Electron API 层。
+
+**错误假设**：`require('electron')` 始终返回 API 对象。实际返回什么取决于运行模式——RUN_AS_NODE 模式下 npm 包的 `index.js` 导出的字符串路径会遮蔽内置模块。
+
+排查耗时 2+ 小时，依次误判为：
+1. Electron 33 Windows 模块加载 Bug（GitHub #49034）→ 换 30.5.1 同样症状
+2. `process._linkedBinding` 直接崩溃进程 → 以为是原生绑定损坏
+3. 内部模块 `node:electron/js2c/browser_init` 抛出 `activateUvLoop is not a function` → 以为是运行时未就绪
+
+最终在环境变量排查中发现 `$env:ELECTRON_RUN_AS_NODE=1`。
+
+### 戒律
+**项目启动脚本（`npm start` / `npm dev` / `npm run xxx`）必须在启动 Electron 前显式清除 `ELECTRON_RUN_AS_NODE`。**
+
+```powershell
+$env:ELECTRON_RUN_AS_NODE = $null; & '.\node_modules\electron\dist\electron.exe' .
+```
+
+检查清单：
+1. `package.json` 中所有调用 Electron 的脚本是否清除了该变量
+2. 排查 `require('electron')` 异常时，**第一时间检查 `$env:ELECTRON_RUN_AS_NODE`**，而非分析代码逻辑
+3. 确认 `process.type === 'browser'`（主进程）或 `'renderer'`（渲染进程）
+
+### 关联
+- [[RULE-05]] 弹窗调试必须先开 Console（同类：排查方向被错误假设误导）
+- [[RULE-01]] 启动退出路径对称设计（同类：只关注启动路径而忽略运行时环境）
