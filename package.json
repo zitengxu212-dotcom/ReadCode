@@ -38,6 +38,7 @@
         "mdn-data": "^2.28.1"
     },
     "dependencies": {
+        "lucide": "^1.18.0",
         "tree-sitter-css": "^0.25.0",
         "tree-sitter-html": "^0.23.2",
         "tree-sitter-javascript": "^0.25.0",

@@ -466,13 +466,11 @@ document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons({
     attrs: { 'stroke-width': '1.2', width: '16', height: '16', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
   });
-  document.querySelectorAll('.sidebar-btn i').forEach(icon => {
-    icon.setAttribute('width', '18');
-    icon.setAttribute('height', '18');
-    icon.setAttribute('stroke-width', '1.5');
-  });
-  lucide.createIcons({
-    attrs: { 'stroke-width': '1.5', width: '18', height: '18' }
+  // Sidebar icons: override to 18px after Lucide rendered them as <svg>
+  document.querySelectorAll('.sidebar-btn svg').forEach(svg => {
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('stroke-width', '1.5');
   });
 
   init();
